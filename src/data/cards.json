@@ -1,0 +1,2562 @@
+[
+  {
+    "id": "1761481730715",
+    "name": "過去思いの天使",
+    "type": "イラスト",
+    "tags": [
+      "天使"
+    ],
+    "recipe": {
+      "white": 6
+    },
+    "atk": 2,
+    "def": 0,
+    "effectText": "このイラストがキャンバスからゴミ箱に捨てられた場合、ゴミ箱にあるイラスト１枚をレシピを無視してキャンバスに描ける(そのイラストの効果ふせんはすべて剝がされる)",
+    "rarity": "すごい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1PU3HuCzq85XjluI6UYD1CA4cwQ2UQBOv&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=19a9Q-rE0USZE93UsGWqXNHjVuWJ7yhmi&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761481841312",
+    "name": "マルキエル",
+    "type": "イラスト",
+    "tags": [
+      "天使"
+    ],
+    "recipe": {
+      "white": 6
+    },
+    "atk": 4,
+    "def": 2,
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1PLac6j1DrCvml_fM1QNTGxFRboKO4mCG&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1VJwYPiL8-W11PzpAJ2AG3MSWdS2-cdRp&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761482028525",
+    "name": "ジャンヌダルク",
+    "type": "イラスト",
+    "tags": [
+      "天使"
+    ],
+    "recipe": {
+      "white": 6
+    },
+    "atk": 1,
+    "def": 2,
+    "effectText": "「わっか」シールが貼られている自分のイラストすべてに「１」の攻撃ふせんと防御ふせんを貼る",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1ljO0hMVGfo4m3Jkdww-lNKNGrxfeh6QM&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1RB3JKQ9P3EAQcbbkxeVNExRkwF4Jx-Ly&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761482157858",
+    "name": "天空の門番",
+    "type": "イラスト",
+    "tags": [
+      "天使"
+    ],
+    "recipe": {
+      "white": 5
+    },
+    "atk": 3,
+    "def": 2,
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=13_y6JMf6tMoBfdJpG_g0IwxoN7xmac07&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1fn2bZ04yQI6YWw9_AzvkNErlEGq9hme-&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761482261662",
+    "name": "天界の巨神像",
+    "type": "イラスト",
+    "tags": [
+      "天使"
+    ],
+    "recipe": {
+      "white": 4
+    },
+    "atk": 6,
+    "def": 2,
+    "effectText": "このイラストに「わっか」シールが貼られていない場合、このイラストは攻撃できない",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1NYrmu9MOmNeYpoAgGAxQIG0kOo8huNd0&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1jxE-rIHNT3OSt3EtNVxi5u0Yacm-OI8r&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761482559770",
+    "name": "メロンパン亀",
+    "type": "イラスト",
+    "tags": [
+      "びみ"
+    ],
+    "recipe": {
+      "white": 4
+    },
+    "atk": 1,
+    "def": 2,
+    "effectText": "相手はこの効果ふせんと同じ効果ふせんが貼られてあるイラスト以外を攻撃できない",
+    "rarity": "すてき！",
+    "painter": "yfuku",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1lBdia65XxbnIsoWJa2-pEtJ2JHsESTlP&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1Mh4Ixd5peUBYdoFQVvfIlyVcewz9EOvI&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761482644083",
+    "name": "ホットドッグ犬",
+    "type": "イラスト",
+    "tags": [
+      "びみ"
+    ],
+    "recipe": {
+      "white": 4
+    },
+    "atk": 3,
+    "def": 1,
+    "rarity": "いいね！",
+    "painter": "yfuku",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1VPrcE7id_2Obk-QjuacGmUkqv3qx2oDy&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1P3LJM5kmr2M9In4YLRW27_MzEaHXCdMQ&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761482704942",
+    "name": "コロネヤドカリ",
+    "type": "イラスト",
+    "tags": [
+      "びみ"
+    ],
+    "recipe": {
+      "white": 2
+    },
+    "atk": 2,
+    "def": 0,
+    "rarity": "いいね！",
+    "painter": "yfuku",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1LnASXNw1Ecip77_35ryczmkGxjvGt5Yq&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1nz9Oa5Wq_lUXQ9xDbnVHmaKmCzzatOn5&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761482763043",
+    "name": "スワイアン",
+    "type": "イラスト",
+    "tags": [
+      "とり"
+    ],
+    "recipe": {
+      "white": 3
+    },
+    "atk": 2,
+    "def": 1,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1OH6RSteC6QVPoWdAfJBQQlm1M-Cbbd3g&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1icDEgCKhqLLqyVZl1T9iCMeNJwoGK9NT&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761482864981",
+    "name": "プチエンジェル",
+    "type": "イラスト",
+    "tags": [
+      "天使"
+    ],
+    "recipe": {
+      "white": 2
+    },
+    "atk": 1,
+    "def": 0,
+    "effectText": "このイラストがキャンバスに描かれた場合、キャンバスにあるイラスト１枚に「わっか」シールを１枚貼る",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1CbfA-esIaPKc6ZOyr0g8nGQAkentaQ4D&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1MwgsgkFrC55kTezB2N4xR9byjI56-LF2&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761482940784",
+    "name": "始まりのひな",
+    "type": "イラスト",
+    "tags": [
+      "とり"
+    ],
+    "recipe": {
+      "white": 1
+    },
+    "atk": 1,
+    "def": 0,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1UMTfk9QsPLLZdgjDdjDtmCqwChk4SyuX&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1GPeFQXJl7ep184V00MVmauzHjMbmJSi9&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761483030997",
+    "name": "ヘルスバフ",
+    "type": "イラスト",
+    "tags": [
+      "かきたし"
+    ],
+    "recipe": {
+      "white": 1
+    },
+    "atk": 0,
+    "def": 0,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1pKWNHQ4G8z3XFc_PWg-ANCSsphJLUVVa&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1kqZ4JlWtOaemGuNhROR5VFCWds2KeosD&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761483180642",
+    "name": "天の泉",
+    "type": "イラスト",
+    "tags": [
+      "はいけい"
+    ],
+    "recipe": {
+      "white": 2
+    },
+    "effectText": "キャンバスに白絵具のみを使用してイラストが描かれた場合、それに「わっか」シールを１枚貼る",
+    "ruleText": "このイラストは攻撃できず、イラストによって攻撃されない。",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1uiVjaqtYTBzOwWNJ1mS6tSg2qPequ5rK&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=13hx4uBc4UAKSWaO9FVjEbZpCRXtnpBqp&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761484180772",
+    "name": "厄災の黒龍",
+    "type": "イラスト",
+    "tags": [
+      "ドラゴン"
+    ],
+    "recipe": {
+      "white": 3,
+      "red": 3
+    },
+    "atk": 4,
+    "def": 2,
+    "effectText": "このイラストの攻撃は防御ふせんを無視する",
+    "rarity": "すごい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=12NcWvZR4LGVH3XVpB2U_71O0QXEdbjp7&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1iDl3ZEb1m_BibsRJXZ5ErPiuQw2tLccx&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761484257899",
+    "name": "ガルファロス",
+    "type": "イラスト",
+    "tags": [
+      "ドラゴン"
+    ],
+    "recipe": {
+      "white": 4,
+      "red": 2
+    },
+    "atk": 6,
+    "def": 2,
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=14U-6ZwO0rqKh0h9GjxvbaFs-9OUfuXXv&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1KEXX0E0yz2OFltp5O5kdb8okRHG7Fn7y&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761484346113",
+    "name": "パワーレックス",
+    "type": "イラスト",
+    "tags": [
+      "恐竜"
+    ],
+    "recipe": {
+      "white": 3,
+      "red": 2
+    },
+    "atk": 5,
+    "def": 2,
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1cEO0aLRNFCd5qRgW-KwpGBE2P9Kn_i39&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1kpDOMaHOtfPOh61sCYckpfWgsm13ecqK&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761484529055",
+    "name": "ツラヌキラドン",
+    "type": "イラスト",
+    "tags": [
+      "恐竜"
+    ],
+    "recipe": {
+      "red": 4
+    },
+    "atk": 1,
+    "def": 1,
+    "effectText": "このイラストは相手のイラストの有無に関わらずイラストレーターに攻撃できる。その場合の攻撃によるダメージは1となる",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1l_kqfzjk-0kCiPFtSnRkjFbiiGLgrJih&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1TqvYiHlyPouUjSbwlQZrbrBmtDz_a3Ur&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761484618851",
+    "name": "タフネスダイナ",
+    "type": "イラスト",
+    "tags": [
+      "恐竜"
+    ],
+    "recipe": {
+      "white": 1,
+      "red": 3
+    },
+    "atk": 3,
+    "def": 2,
+    "effectText": "相手はこの効果ふせんと同じ効果ふせんが貼られてあるイラスト以外を攻撃できない",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1HudRQBUQeqPXehyAzYnev6IcY6tE_H3r&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=17SrZzdR7j0rJILKWxftT5r4jO2-gFiRJ&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761484722560",
+    "name": "ワイバーン",
+    "type": "イラスト",
+    "tags": [
+      "ドラゴン"
+    ],
+    "recipe": {
+      "white": 3,
+      "red": 1
+    },
+    "atk": 4,
+    "def": 1,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1c2SCHlqf2rSLIROV8qHMqsP2ptd094pU&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1a03PIQ4ob__4KETNY-xOomspIG2h94H5&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761484794421",
+    "name": "レッドジャガー",
+    "type": "イラスト",
+    "tags": [
+      "どうぶつ"
+    ],
+    "recipe": {
+      "white": 2,
+      "red": 1
+    },
+    "atk": 3,
+    "def": 1,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1NHo83xZ2dNj7xp2mTMWoS-6qXjdmauFZ&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1zTHmWgyuFCC0inrAGflXndNBZUie4GYN&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761484939633",
+    "name": "コドモライオン",
+    "type": "イラスト",
+    "tags": [
+      "どうぶつ"
+    ],
+    "recipe": {
+      "white": 1,
+      "red": 1
+    },
+    "atk": 2,
+    "def": 0,
+    "effectText": "このイラストがライフが５以上で描かれた場合、このイラストに「３」の攻撃ふせんと「１」の防御ふせんを１枚ずつ貼る",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1z0GAVZH73e2lGXV4iyEzlWwrBUG-AkC8&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1b3LA5Dom1djvxRm0O_rtgHJnPXHVRFLj&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761485040756",
+    "name": "厄災の幼龍",
+    "type": "イラスト",
+    "tags": [
+      "ドラゴン"
+    ],
+    "recipe": {
+      "red": 2
+    },
+    "atk": 1,
+    "def": 0,
+    "effectText": "このイラストの攻撃は防御ふせんを無視する",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1f8SAuVr2yGdVSaypjWYXFuFwyOqbn_3K&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1hvlc1_cqd1BgLBdbUcuZVF3Pg1F3Qeus&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761485157581",
+    "name": "タテジマツチノコ",
+    "type": "イラスト",
+    "tags": [
+      "トカゲ"
+    ],
+    "recipe": {
+      "white": 1,
+      "red": 1
+    },
+    "atk": 2,
+    "def": 1,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1pGZjxJCEMK-aR0K7Q2L02TXy-0zDesy7&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1FlrIwBwRI3Lt1UoHkedhyLcvWgznte6D&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761485213162",
+    "name": "アカカラダトカゲ",
+    "type": "イラスト",
+    "tags": [
+      "トカゲ"
+    ],
+    "recipe": {
+      "red": 1
+    },
+    "atk": 2,
+    "def": 0,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1bHd6YAx3cQ2iHaWtqgdYSDDdtevb452b&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1QS3AHZ-VPTkem1AnGHJUxGhj9s7nc7AD&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761485310011",
+    "name": "ドラゴンクロー",
+    "type": "イラスト",
+    "tags": [
+      "かきたし"
+    ],
+    "recipe": {
+      "white": 1,
+      "red": 1
+    },
+    "atk": 2,
+    "def": 0,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1-Uax1lqntlyvhJwbjd75BaipayU6rTiK&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1egb9dmbm_muLjFV9wLRIS0Uk_bU7Iynn&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761485578102",
+    "name": "渓谷",
+    "type": "イラスト",
+    "tags": [
+      "はいけい"
+    ],
+    "recipe": {
+      "white": 1,
+      "red": 1
+    },
+    "effectText": "イラストによる攻撃によってイラストがゴミ箱に捨てられた場合、捨てられた側のイラストレーターに「攻撃側のイラストの「ドラゴン」シールの枚数」のダメージを与える",
+    "ruleText": "このイラストは攻撃できず、イラストによって攻撃されない。",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1CiNeILgLxSGOSqwq2QtWZs5ARddWwYtz&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1E5KDxKfKpt91HIcEtEHbdwxINQJPpigR&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761563557287",
+    "name": "武神ヤマト",
+    "type": "イラスト",
+    "tags": [
+      "戦士"
+    ],
+    "recipe": {
+      "white": 2,
+      "blue": 4
+    },
+    "atk": 5,
+    "def": 2,
+    "effectText": "このイラストにある「かきたし」イラストすべてに「１」の攻撃ふせんを１枚貼る",
+    "rarity": "すごい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=13HXZvR2JxbWCIVwLa9_17RfndDY3raBr&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1lRBJzuvqU6RaYKa4sINUHbM0vK8JVAjf&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761563650141",
+    "name": "エンペラー",
+    "type": "イラスト",
+    "tags": [
+      "戦士"
+    ],
+    "recipe": {
+      "white": 4,
+      "blue": 2
+    },
+    "atk": 5,
+    "def": 3,
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1uI7QG5PONKXYugvt_hGXoYR2mU7ArfsP&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=152CHvzRerlQCO9y2brM2zPnotBPzcBiQ&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761563937358",
+    "name": "チャリオット",
+    "type": "イラスト",
+    "tags": [
+      "戦士"
+    ],
+    "recipe": {
+      "white": 2,
+      "blue": 3
+    },
+    "atk": 3,
+    "def": 2,
+    "effectText": "このイラストは相手のイラストすべてに１回ずつ攻撃できる。",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1vQoldVApyFANdXICvmKiJE8OIm2VNF-G&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1Vy4udDjHJBojwhFK9Xdw7ISOU8jwQB4h&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761564046438",
+    "name": "武人ヤマト",
+    "type": "イラスト",
+    "tags": [
+      "戦士"
+    ],
+    "recipe": {
+      "white": 3,
+      "blue": 2
+    },
+    "atk": 4,
+    "def": 3,
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1N0d1pqyG1mP3sIz39V6L2N6gq9WK1uQO&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1BmO_xYBR8HoKHN4Bsn7kqt-sA66RJL2b&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761564344469",
+    "name": "グンカンシジミ",
+    "type": "イラスト",
+    "tags": [
+      "かい"
+    ],
+    "recipe": {
+      "blue": 4
+    },
+    "atk": 1,
+    "def": 3,
+    "effectText": "相手はこの効果ふせんと同じ効果ふせんが貼られてあるイラスト以外を攻撃できない",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1P35_4J_0Wr1NFbtE8uFospqXI3heEBX0&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1Jo_DtAQudS7SgC7lP2dNEQEM2dX43-4y&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761564511364",
+    "name": "ナイト",
+    "type": "イラスト",
+    "tags": [
+      "戦士"
+    ],
+    "recipe": {
+      "white": 3,
+      "blue": 1
+    },
+    "atk": 3,
+    "def": 2,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1F-e-SP-bppKDZP8zKOOQq-IqG3pdDyca&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=18IiUf9w5retNpNs-o66dtPf1a6VMIwaw&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761566669338",
+    "name": "シェルグソクムシ",
+    "type": "イラスト",
+    "tags": [
+      "むし"
+    ],
+    "recipe": {
+      "white": 1,
+      "blue": 2
+    },
+    "atk": 2,
+    "def": 0,
+    "effectText": "このイラストがダメージを受けた場合、この効果ふせんを剥がすことでダメージを無効にできる",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1R1Ipm3nMP3OnhTnFa5YtfrNvCIuXnhEB&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1LHbNaYE2008q-MjWIdZ8hYb8_umioZFc&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761567144617",
+    "name": "群れなす鳥",
+    "type": "イラスト",
+    "tags": [
+      "とり"
+    ],
+    "recipe": {
+      "white": 2,
+      "blue": 1
+    },
+    "atk": 2,
+    "def": 1,
+    "effectText": "このイラストがライフが6以上で描かれた場合、このイラストに「３」の攻撃ふせんと「１」の防御ふせんを1枚ずつ貼る",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1lgwyE9FWZv_RtRtbSZjaz3g1AH6rQ6ra&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1iOjUrxJi5qNMZ46Gd4so1BWIVZLZyjGR&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761567361698",
+    "name": "オオヌシヤシガニ",
+    "type": "イラスト",
+    "tags": [
+      "ヤドカリ"
+    ],
+    "recipe": {
+      "white": 1,
+      "blue": 1
+    },
+    "atk": 1,
+    "def": 2,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1cYuC8D6iXrtYkxuhwmTR3gj3qIaCaSaC&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1mgXuTuyFOFq5yd_rO3fkH5MCYN5Lze5w&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761567444762",
+    "name": "武心ヤマト",
+    "type": "イラスト",
+    "tags": [
+      "戦士"
+    ],
+    "recipe": {
+      "white": 2,
+      "blue": 1
+    },
+    "atk": 2,
+    "def": 2,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=10DUcya0mgLm9G91uU9PYM2L2yowEiryN&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1Q-CUAtiTJGYjlj2l4f5S6YO7N9TELbCW&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761567532823",
+    "name": "アオイロマグロ",
+    "type": "イラスト",
+    "tags": [
+      "さかな"
+    ],
+    "recipe": {
+      "blue": 1
+    },
+    "atk": 1,
+    "def": 1,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1MS-LX5nuzZbmQ79f2GrNCuEA7H_xqLw8&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1DSg7HGoRJ9rARm3DACqP5yCt77TAomWp&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761567821769",
+    "name": "名刀「八文字」",
+    "type": "イラスト",
+    "tags": [
+      "かきたし"
+    ],
+    "recipe": {
+      "white": 1,
+      "blue": 1
+    },
+    "atk": 2,
+    "def": 0,
+    "effectText": "このイラストは「戦士」タグふせんがあるイラストにのみ描き足せる",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=13kDBkUOxvht57R1VyVpq3oGDcgoILnOc&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1ELhok-MIL6ADtCpB09mh6BMBMx533UGV&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761568029170",
+    "name": "城下町",
+    "type": "イラスト",
+    "tags": [
+      "はいけい"
+    ],
+    "recipe": {
+      "white": 1,
+      "blue": 1
+    },
+    "effectText": "自分のイラストがダメージを受けた場合、そのイラストに貼られている「バトル」シールを１枚剝がすごとに受けるダメージを２減らすことができる",
+    "ruleText": "このイラストは攻撃できず、イラストによって攻撃されない。",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=12qrIKolOc4rpC9JmhkvYdIcgf2ZHxvAM&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1sIU7NqhULdyFdByqekBwjege190WSn4U&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761578183610",
+    "name": "茨の女王",
+    "type": "イラスト",
+    "tags": [
+      "しんりん"
+    ],
+    "recipe": {
+      "white": 3,
+      "green": 3
+    },
+    "atk": 4,
+    "def": 2,
+    "effectText": "このイラストに攻撃したイラストに「２」のダメージを与える。この効果によるダメージは防御ふせんを無視する",
+    "rarity": "すごい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1gsxSHWcd6oWlji0eTY6V6CWLCBppmgBv&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1Mk_mvnQMoeBYo4tXbt_zwSbVj6zzooOs&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761578303798",
+    "name": "キングヘラクレス",
+    "type": "イラスト",
+    "tags": [
+      "むし"
+    ],
+    "recipe": {
+      "white": 1,
+      "green": 5
+    },
+    "atk": 6,
+    "def": 3,
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1vd516WyaxIxjJFWDXrHI55GGl7HjoqeA&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1SYvcx79OcYkiKnukvF3RI-UeFCXj4uTW&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761578396647",
+    "name": "フォレストロン",
+    "type": "イラスト",
+    "tags": [
+      "かめ"
+    ],
+    "recipe": {
+      "white": 3,
+      "green": 2
+    },
+    "atk": 4,
+    "def": 2,
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=162C7ncdfdxLCcE0DbcFWfqhfXTmF8ZEu&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1FVw9a_Qbo4G7weSr402z04BhLW2xr6ws&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761578616074",
+    "name": "超硬質芋虫",
+    "type": "イラスト",
+    "tags": [
+      "むし"
+    ],
+    "recipe": {
+      "white": 1,
+      "green": 3
+    },
+    "atk": 2,
+    "def": 2,
+    "effectText": "相手はこの効果ふせんと同じ効果ふせんが貼られてあるイラスト以外を攻撃できない",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1OWBy1aXz7o7O-knQtB3hG_W3e7-swW5J&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1tvY_A92RLftzIzJIcFT_caI4l0EmXke9&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761578761527",
+    "name": "ジュモクジカ",
+    "type": "イラスト",
+    "tags": [
+      "しんりん"
+    ],
+    "recipe": {
+      "white": 3,
+      "green": 1
+    },
+    "atk": 3,
+    "def": 1,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1WpgyBHqPaWTizLiHo4s5WMR2Tb7wReth&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1MzDmtAba65ZHaFgc6NleJzkoqY-U5UC5&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761578882711",
+    "name": "花弁の妖精",
+    "type": "イラスト",
+    "tags": [
+      "ようせい"
+    ],
+    "recipe": {
+      "white": 1,
+      "green": 2
+    },
+    "atk": 2,
+    "def": 0,
+    "effectText": "このイラストがキャンバスに描かれた場合、ライフの上から絵具１枚をパレットに裏側で加える",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1V2NpX0mwixcKmmERo_ZMwvGTX3if3gM7&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1GpCck2C3QTS7RZQZN_Ui1DwnFfqYZAtm&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761579119640",
+    "name": "フェアリー",
+    "type": "イラスト",
+    "tags": [
+      "ようせい"
+    ],
+    "recipe": {
+      "white": 2,
+      "green": 1
+    },
+    "atk": 2,
+    "def": 1,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1Bogs4fMBOGdHtwYiQvMh3o5CujoFouAY&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1gt4J1J9Yy_NU_k60Z_Ktflz9wfRnMans&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761579296280",
+    "name": "茨の少女",
+    "type": "イラスト",
+    "tags": [
+      "しんりん"
+    ],
+    "recipe": {
+      "green": 2
+    },
+    "atk": 1,
+    "def": 0,
+    "effectText": "このイラストに攻撃したイラストに「１」のダメージを与える。この効果によるダメージは防御ふせんを無視する",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1XP7sUzu-i3xTolFGCfYeNV6e8j4XCfgn&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1WaFpl0lE4bQ8BOHZAhHsTvL6D48gMyEp&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761579369559",
+    "name": "ミドリカブト",
+    "type": "イラスト",
+    "tags": [
+      "むし"
+    ],
+    "recipe": {
+      "white": 1,
+      "green": 1
+    },
+    "atk": 2,
+    "def": 0,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1o_kvwi02bf1uGvrrVo46HDU8ka7j5bzU&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1XrQ4nRSVRRmH204OZ6LmDFTxdoq6F5Zl&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761579503164",
+    "name": "グンタイハムシ",
+    "type": "イラスト",
+    "tags": [
+      "むし"
+    ],
+    "recipe": {
+      "green": 1
+    },
+    "atk": 1,
+    "def": 0,
+    "effectText": "このイラストがライフが４以上で描かれた場合、このイラストに「３」の攻撃ふせんを1枚貼る",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1ZJZmCa9gZcbz-qz91H5KSZk7CeL7mz7U&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1MiVfMwdmKqOa_aPVUk0rUu9PfRhIPoow&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761579588385",
+    "name": "コノハムシダマシ",
+    "type": "イラスト",
+    "tags": [
+      "むし"
+    ],
+    "recipe": {
+      "green": 1
+    },
+    "atk": 1,
+    "def": 0,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1kIzTTIsgRdMi3GIx_DOvIXHvVYnu4jhw&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1-iuNB_jRLdM94u2iI3q3-LlbjDLgMo3v&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761579958579",
+    "name": "ガイアパワー",
+    "type": "イラスト",
+    "tags": [
+      "かきたし"
+    ],
+    "recipe": {
+      "white": 2,
+      "green": 1
+    },
+    "atk": 2,
+    "def": 0,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1rR5ZR0I5QIocxhCT7SuqBGK-FLef1yMJ&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1XohwJZrXqQ06KxjD1vP0nFd9TzqCO6ga&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761580257216",
+    "name": "再生の大樹",
+    "type": "イラスト",
+    "tags": [
+      "はいけい"
+    ],
+    "recipe": {
+      "white": 1,
+      "green": 1
+    },
+    "effectText": "自分のイラストがキャンバスからゴミ箱に捨てられた場合、そのイラストに貼られていた「はっぱ」シールの枚数だけ、自分のゴミ箱から絵具を選んでパレットに裏側で加える",
+    "ruleText": "このイラストは攻撃できず、イラストによって攻撃されない",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1O3j-rueiVHJYJjkD6olf_-WS7eqPwXSt&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1Qa2yUrKdrzcN88GTuR9d4lcGhleERpFG&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778907869545",
+    "name": "オーブコウモリ",
+    "type": "イラスト",
+    "tags": [
+      "コウモリ"
+    ],
+    "recipe": {
+      "yellow": 1
+    },
+    "atk": 1,
+    "def": 0,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1IIh548E8orT7Sg95Qs6Z30ezwks9k8v0&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1EUjagXWyt9rNAMlbFHXHjDcja5F3g49b&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778908058950",
+    "name": "イエローイモリ",
+    "type": "イラスト",
+    "tags": [
+      "イモリ"
+    ],
+    "recipe": {
+      "white": 1,
+      "yellow": 1
+    },
+    "atk": 1,
+    "def": 1,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1Q-JV5O3x4ow2SvKFylQHB-XpubuFF3ZY&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1ziJjR-TT41sId1uIvUrOvzR9kf-Z_Ted&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778842131174",
+    "name": "幸運を呼ぶ黒猫",
+    "type": "イラスト",
+    "tags": [
+      "ねこ"
+    ],
+    "recipe": {
+      "yellow": 2
+    },
+    "atk": 1,
+    "def": 0,
+    "effectText": "このイラストがキャンバスからゴミ箱に捨てられた場合、山札からアイデア１枚を選んで手札に加える",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1DDSy7bF_fWB7pOfeOFfb5mpWOIWM6WtH&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1sezzCY0BbK_UJRlUR7jPbFz2wxIoreOA&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778908202722",
+    "name": "伝書ミミズク",
+    "type": "イラスト",
+    "tags": [
+      "フクロウ"
+    ],
+    "recipe": {
+      "white": 1,
+      "yellow": 2
+    },
+    "atk": 3,
+    "def": 1,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1_eaYty0vlCvRCRq_M_186CFHzVDbe44U&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1Ou9Ah3FqWk5YxYW6l-12kHieFLJlNQMq&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778846183711",
+    "name": "小翼のヒッポグリフ",
+    "type": "イラスト",
+    "tags": [
+      "まじゅう"
+    ],
+    "recipe": {
+      "white": 1,
+      "yellow": 2
+    },
+    "atk": 1,
+    "def": 0,
+    "effectText": "このイラストがキャンバスに描かれた場合、キャンバスにあるイラスト１枚に「２」の貫通ダメージを与える",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=14uBkT1xziVVDxSM7hbD_h7YPbp4aPqiY&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1-Z5XwkzwnmhEMk9Szp9lh4FWrj1cGmB1&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778907131931",
+    "name": "ビッグボムガエル",
+    "type": "イラスト",
+    "tags": [
+      "カエル"
+    ],
+    "recipe": {
+      "white": 2,
+      "yellow": 2
+    },
+    "atk": 1,
+    "def": 0,
+    "effectText": "このイラストがキャンバスからゴミ箱に捨てられた場合、キャンバスにあるイラストすべてに「４」のダメージを与える",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=10uPqHH5JnmVX5H6TmQjx9LSip0sYXB6z&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1QzLZ_g8o30urF2xO0zKCyy6aswadRa7s&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778908411734",
+    "name": "ビッグスパイダー",
+    "type": "イラスト",
+    "tags": [
+      "くも"
+    ],
+    "recipe": {
+      "white": 2,
+      "yellow": 2
+    },
+    "atk": 2,
+    "def": 2,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1C4hh1osRRT7ENs0ExXnkUY6PjPz0uPoG&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1bkxNyiTJw-x1AtsCulubkfYi-Kd2DFKb&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778907399679",
+    "name": "海岸で唄う人魚",
+    "type": "イラスト",
+    "tags": [
+      "まじゅう"
+    ],
+    "recipe": {
+      "white": 1,
+      "yellow": 3
+    },
+    "atk": 2,
+    "def": 2,
+    "effectText": "相手はこの効果ふせんと同じ効果ふせんが貼られてあるイラスト以外を攻撃できない",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1XK69IOKHVdQRrfZAwRUji9w2UDbE57D0&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1U2W0wuiG3ZxxqTWrDvo5lqH-7YE2rJBV&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778908996515",
+    "name": "地を這う鰐龍",
+    "type": "イラスト",
+    "tags": [
+      "ドラゴン"
+    ],
+    "recipe": {
+      "white": 3,
+      "yellow": 2
+    },
+    "atk": 4,
+    "def": 2,
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=116P5AV5Zg29h-wLKkydbswNyx7nHQY9D&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1Xc_xEaPKuQJU2mGvOe2jRAo351qeWhKJ&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778908866849",
+    "name": "一角獣のコーン",
+    "type": "イラスト",
+    "tags": [
+      "まじゅう"
+    ],
+    "recipe": {
+      "white": 4,
+      "yellow": 2
+    },
+    "atk": 5,
+    "def": 2,
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=17NXbHZLJFsiV88EbUcbm-zNVxH-VgvoN&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1hbKak13RJsXviLSQ7FvtB5NZQD-zds21&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778822388056",
+    "name": "大翼のヒッポグリフ",
+    "type": "イラスト",
+    "tags": [
+      "まじゅう"
+    ],
+    "recipe": {
+      "white": 3,
+      "yellow": 3
+    },
+    "atk": 4,
+    "def": 2,
+    "effectText": "自分の手番に１度、キャンバスにあるイラスト１枚かイラストレーター１人に「２」の貫通ダメージを与える",
+    "rarity": "すごい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1dxAHwev-nWp2xTChWSOSlcACvk4W-gbd&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1rNqGqcniWAE87xxXMEDOoFYeWSJPc0_6&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778885340783",
+    "name": "すてきなステッキ",
+    "type": "イラスト",
+    "tags": [
+      "かきたし"
+    ],
+    "recipe": {
+      "white": 1,
+      "yellow": 1
+    },
+    "atk": 0,
+    "def": 0,
+    "effectText": "このイラストの攻撃ふせんの値は、キャンバスにある「まほう」シールの枚数と同じである",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1YcwllusEGjGtXLLKYPzEDMVkkC1K-SwV&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1td4W51KGnJ6YmONP_zvNjP7byqheVtTR&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778882442489",
+    "name": "魔導増幅機",
+    "type": "イラスト",
+    "tags": [
+      "はいけい"
+    ],
+    "recipe": {
+      "white": 2,
+      "yellow": 2
+    },
+    "effectText": "自分が使用する、ダメージを与える効果ダメージの値は「このイラストに貼られている「まほう」シールの枚数」分プラスされる",
+    "ruleText": "このイラストは攻撃できず、イラストによって攻撃されない。",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1ybUoY3vlPgLyqYqg00ayip8b0HnUAnzy&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=146jAMDUrN3UIfQnvslSTw09H8idoUQ7z&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778909815451",
+    "name": "ヒラヒラチョウ",
+    "type": "イラスト",
+    "tags": [
+      "むし"
+    ],
+    "recipe": {
+      "cyan": 1
+    },
+    "atk": 1,
+    "def": 0,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1Pmt4Oo3yiVDoxLDI98bWq0L_9Unx-_fJ&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1OW2vkWzrFfwAkp4SLJ2Pm0Wno2Pf9L12&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778910533134",
+    "name": "ひつじぐも",
+    "type": "イラスト",
+    "tags": [
+      "くも"
+    ],
+    "recipe": {
+      "white": 1,
+      "cyan": 1
+    },
+    "atk": 2,
+    "def": 0,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1nBSVMkHhrROARCZNo3v8hA4bJxVvzKUE&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1MiZ9FgykNu_IDpN3_mJudMD7hHTWK7vN&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778909748382",
+    "name": "コダイトンボ",
+    "type": "イラスト",
+    "tags": [
+      "むし"
+    ],
+    "recipe": {
+      "cyan": 2
+    },
+    "atk": 1,
+    "def": 0,
+    "effectText": "このイラストがキャンバスに描かれた場合、山札の上からカードを１枚引く。その後、手札を１枚ゴミ箱に捨てる",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1S2On40gJWansaUSv7TYsq7eKWmKGWNog&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1C2TSsmUhzZ7xBBnPKu2VSsoMXdGl0bTn&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778910274061",
+    "name": "わたぐも",
+    "type": "イラスト",
+    "tags": [
+      "くも"
+    ],
+    "recipe": {
+      "white": 2,
+      "cyan": 1
+    },
+    "atk": 3,
+    "def": 0,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=14t6fxF7-ix8dSo08zXOj5HQYbhxBn9FV&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1SCK5Xf2azqFlBUyQfmb7qdghR1uQzz5e&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778847251167",
+    "name": "フェニックス",
+    "type": "イラスト",
+    "tags": [
+      "とり"
+    ],
+    "recipe": {
+      "white": 1,
+      "cyan": 2
+    },
+    "atk": 2,
+    "def": 0,
+    "effectText": "このカードが手札からゴミ箱に捨てられた場合、このカードを手札に加える",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=11H2R4kJd-VV5NF9vln_eXMYLSmiA_tX8&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=16WSf2720NnGSglqMPAWTQpcnqIrHvwsQ&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778880106703",
+    "name": "疾風のワイバーン",
+    "type": "イラスト",
+    "tags": [
+      "ドラゴン"
+    ],
+    "recipe": {
+      "white": 1,
+      "cyan": 3
+    },
+    "atk": 4,
+    "def": 1,
+    "effectText": "このカードが手札からゴミ箱に捨てられた場合、このイラストをレシピを無視してキャンパスに描ける（水色の絵具が最低でも１枚必要）",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1ZQWtOM0NKOQDko7zP8ZvIrQJbyHitqgi&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1DUAQVs4zdHyjz444mc5JMge83ori9nvK&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778910752965",
+    "name": "ハットトリッカー",
+    "type": "イラスト",
+    "tags": [
+      "とり"
+    ],
+    "recipe": {
+      "white": 1,
+      "cyan": 3
+    },
+    "atk": 2,
+    "def": 2,
+    "effectText": "相手はこの効果ふせんと同じ効果ふせんが貼られてあるイラスト以外を攻撃できない",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1QDYCdgnQ9meOnEqf47tIjgWxXAOb0IWU&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1J-TNX6ZaIFNdPq2dzpphrH-AbDTk3GkM&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778910445257",
+    "name": "ホワイトイーグル",
+    "type": "イラスト",
+    "tags": [
+      "とり"
+    ],
+    "recipe": {
+      "white": 2,
+      "cyan": 3
+    },
+    "atk": 4,
+    "def": 1,
+    "effectText": "このイラストがキャンバスに描かれた場合、山札からカードを２枚引く",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1ugioXyC-ZJk17MMDX0Q8r3DS3UZ1XDG3&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1MS8bJVC62qliJTm6yoa-Tv36_jVcyyS9&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778913947149",
+    "name": "ビックリコウモリ",
+    "type": "イラスト",
+    "tags": [
+      "こうもり"
+    ],
+    "recipe": {
+      "white": 2,
+      "cyan": 3
+    },
+    "atk": 4,
+    "def": 0,
+    "effectText": "このカードを引いた場合、そのタイミングでのみこのイラストをレシピを無視してキャンパスに描ける（水色の絵具が最低でも１枚必要）",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1hjbPPj4eX-zCwF-c8RCCWBS_c_32FQ3w&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1zb9fRvQSpBFKxV0M3rOzd3CUxdSR_Xhb&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778910618871",
+    "name": "ヤマタノムラクモ",
+    "type": "イラスト",
+    "tags": [
+      "くも"
+    ],
+    "recipe": {
+      "white": 4,
+      "cyan": 2
+    },
+    "atk": 5,
+    "def": 2,
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1ivEx3Ci_WJhJ2tXHLTCnPd67BTEZVPPJ&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1KCm8rOU_5WRk6o3pHcFQIsMxervfyLUk&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778823053958",
+    "name": "イグルニクス",
+    "type": "イラスト",
+    "tags": [
+      "とり"
+    ],
+    "recipe": {
+      "white": 2,
+      "cyan": 4
+    },
+    "atk": 0,
+    "def": 3,
+    "effectText": "このイラストの攻撃ふせんの値は、自分の手札の枚数と同じである",
+    "rarity": "すごい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1sZDaO69oCw6jp_HkwDRrD6z-x_cM_KOg&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1iJ-9fwOA12bz45H_Vs6iGYGDvWuJcY6M&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778881408597",
+    "name": "入道雲",
+    "type": "イラスト",
+    "tags": [
+      "はいけい"
+    ],
+    "recipe": {
+      "white": 1,
+      "cyan": 2
+    },
+    "effectText": "自分の手番に１度、このイラストに貼られている「くも」シールを１枚剥がすことで自分のゴミ箱にある絵具以外のカード１枚を選んで山札の下に戻せる",
+    "ruleText": "このイラストは攻撃できず、イラストによって攻撃されない。",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1sTRZWgOXnl0z4jA86rfpWlE-qRRy3cXF&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1gQDX-vkFqCVr5NWO5eE2qGyNMKkmRVXR&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778884764097",
+    "name": "ツバサノハバキリ",
+    "type": "イラスト",
+    "tags": [
+      "かきたし"
+    ],
+    "recipe": {
+      "cyan": 2
+    },
+    "atk": 2,
+    "def": 0,
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1m_Trwt1sUMm5weHJynpJ49gXtDkWgWjM&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1zYIMQPFcAHk3kn6d4HiQ_c5g-l86bXYM&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778903995214",
+    "name": "ゴースト",
+    "type": "イラスト",
+    "tags": [
+      "おばけ"
+    ],
+    "recipe": {
+      "magenta": 1
+    },
+    "atk": 2,
+    "def": 0,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1Ina2QdwkOokU1R_nLY47GtCsbM73LpJy&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=14IjeipIqNOQnUwvC09n0FgPUBAQ9oxxM&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778904217463",
+    "name": "おんねんどくろ",
+    "type": "イラスト",
+    "tags": [
+      "おばけ"
+    ],
+    "recipe": {
+      "white": 1,
+      "magenta": 1
+    },
+    "atk": 2,
+    "def": 1,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1I4Xeq7aPvUVMpDhc5-B1Ng1FpRKbIqqQ&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=18Oqy6U3n_XFfyd4J9D4lnsm6y8IouF1i&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778906472287",
+    "name": "むしゃどくろ",
+    "type": "イラスト",
+    "tags": [
+      "おばけ"
+    ],
+    "recipe": {
+      "magenta": 2
+    },
+    "atk": 3,
+    "def": 1,
+    "effectText": "このイラストがキャンパスに描かれた場合、このイラストレーターは１のダメージを受ける",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=19aaye5ni6R49zInokioqq7_M4FCz3Qz4&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=18-gQ6Kr5cpe4hmP_H9D0OvGBPaJQVcme&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778904155042",
+    "name": "ゾンビ",
+    "type": "イラスト",
+    "tags": [
+      "おばけ"
+    ],
+    "recipe": {
+      "white": 2,
+      "magenta": 1
+    },
+    "atk": 2,
+    "def": 2,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1I4rCHjcP0imOgTCHUfoFPu1RAv2Nakyw&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1YWztlEUVIQoh-AW1bE37t2zjxAjjDOI7&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778884443433",
+    "name": "ぽいずんむかで",
+    "type": "イラスト",
+    "tags": [
+      "むし"
+    ],
+    "recipe": {
+      "white": 1,
+      "magenta": 2
+    },
+    "atk": 2,
+    "def": 0,
+    "effectText": "このイラストの攻撃によってライフからゴミ箱に送られる絵具は封彩される",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1c6DTF5KpYpSVtEcydiLBpIm13TbSyTdd&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1YTsTF_h2z9TsrP_Jdc2HwWyOETeWtQ9F&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778904356655",
+    "name": "土蜘蛛",
+    "type": "イラスト",
+    "tags": [
+      "おばけ"
+    ],
+    "recipe": {
+      "white": 2,
+      "magenta": 2
+    },
+    "atk": 4,
+    "def": 2,
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=15l15_KSG89NbWxvpwJsrKArdZIBVBANf&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1ZKf7FypBf7t9BjJXXRyxS4-UDcv-Uvx6&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778904908899",
+    "name": "猫又",
+    "type": "イラスト",
+    "tags": [
+      "おばけ"
+    ],
+    "recipe": {
+      "white": 1,
+      "magenta": 3
+    },
+    "atk": 2,
+    "def": 3,
+    "effectText": "相手はこの効果ふせんと同じ効果ふせんが貼られてあるイラスト以外を攻撃できない",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1TbaJ6UTbTKVISSRUUX3yUPrq52FmVbTd&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1Y96FnDZCG8aVXc2OhVwCdbCuCuzuMyEC&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778844636971",
+    "name": "犬神",
+    "type": "イラスト",
+    "tags": [
+      "おばけ"
+    ],
+    "recipe": {
+      "white": 1,
+      "magenta": 3
+    },
+    "atk": 6,
+    "def": 1,
+    "effectText": "このイラストが攻撃する場合、このイラストレーターのライフの上から絵具１枚を封彩する",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1AX7FCvMFyfW5heqd2PzYeQ_QzhOgumNT&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1Qj1NeC4xhWiroEs_2Cbz1QS8NeDUJx7J&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778904614015",
+    "name": "天狗",
+    "type": "イラスト",
+    "tags": [
+      "おばけ"
+    ],
+    "recipe": {
+      "white": 3,
+      "magenta": 2
+    },
+    "atk": 5,
+    "def": 2,
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1XqvwRzmiR-JBVZeJRlR8eKSKCGd2YP8B&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1QUUAGAvxW4YLoa5-1R56xThbm4Dzdkqc&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778906620917",
+    "name": "がしゃどくろ",
+    "type": "イラスト",
+    "tags": [
+      "おばけ"
+    ],
+    "recipe": {
+      "white": 4,
+      "magenta": 2
+    },
+    "atk": 5,
+    "def": 3,
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=16A4ZOp6gW8_sqG8XqdetERaR_3FqUsct&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1KCs2kqOfgGLX0vVuYRcfQhSSRZK_375h&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1788691446400",
+    "name": "ぽいずんどらごん",
+    "type": "イラスト",
+    "tags": [
+      "ドラゴン"
+    ],
+    "recipe": {
+      "white": 2,
+      "magenta": 4
+    },
+    "atk": 4,
+    "def": 2,
+    "effectText": "このイラストの攻撃によってライフからゴミ箱に送られる絵具は封彩される",
+    "rarity": "すごい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1iTap80wX9FeLrSLdu1zSOHyuTPhHKmLk&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1RJM2ReTp78KuHRa_nso9kUhAtKZAULt-&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778883357002",
+    "name": "悪鬼霊障",
+    "type": "イラスト",
+    "tags": [
+      "かきたし"
+    ],
+    "recipe": {
+      "white": 1,
+      "magenta": 2
+    },
+    "atk": 2,
+    "def": 1,
+    "effectText": "このイラストは「おばけ」タグふせんが貼られているイラストにのみ描き足すことができる",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1rI29eCl5X9BqLZE-Lv8hHyBLqQ85q2lD&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=15V_Ckz004N2NLzQdUNLBpXQJQMH549x3&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778906015843",
+    "name": "百鬼夜行",
+    "type": "イラスト",
+    "tags": [
+      "はいけい"
+    ],
+    "recipe": {
+      "white": 2,
+      "magenta": 2
+    },
+    "effectText": "このイラストに「たましい」シールが貼られている限り、イラストレーター全員のパレットにあるトークン絵具の色を紫色として扱う",
+    "ruleText": "このイラストは攻撃できず、イラストによって攻撃されない。",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1an0LyHuztbyZjOvMZvKhx2fhHa2YV2Nq&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=11ZPmjtDjPx5qOVpITRIXJX3PIqOA-ja5&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761483477002",
+    "name": "天使のデコシール",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 1
+    },
+    "effectText": "キャンバスにあるイラスト１枚に「わっか」シールを１枚貼る",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1VPVsPIH0NccMfn_lQ7p2YKF1BiuZjYld&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1u4HmjSbA-6hcM7DFyed1MSCduYqrhIyv&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761483556173",
+    "name": "輝く過去",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 3
+    },
+    "effectText": "自分のゴミ箱にあるイラスト１枚を選んで手札に加える",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1iwavstaDDL4CCpqFTaSRNVB9S3Dd8gTU&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1Jg_Q1eXZRkIHR25EM52Xsom9bYL7GUQp&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761483703396",
+    "name": "死霊の四煙",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 4
+    },
+    "effectText": "ゴミ箱にある絵具を容量が４になるように選んで封彩する。キャンバスにあるイラスト１枚のライフにトークン絵具を４枚加える",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1HPnnMtjX-qjvqt3ch_U40iGJ5X5tBQoF&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=13ZoRBED6cD68F-s-RYofu_uejY1SgyLZ&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761485749546",
+    "name": "竜のデコシール",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "red": 1
+    },
+    "effectText": "キャンバスにあるイラスト１枚に「ドラゴン」シールを１枚貼る",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=13iT0HrAnHOJoIlZg2I0iR-feIE_0gVLf&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1sYxtOCT_ePo3O4YYyYcVoIzEwxa4OC9C&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761485953948",
+    "name": "赤色の力",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 1,
+      "red": 1
+    },
+    "effectText": "キャンバスにあるイラスト１枚に「２」の攻撃ふせんを１枚貼る",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1CfuyFcZRytDoltMNqKRqzx4UUFgL5bvv&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=18lnXxhOjQzB3qZZV3YExaRuEvtIJVw7a&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761486149421",
+    "name": "ドラゴディザスター",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 1,
+      "red": 3
+    },
+    "effectText": "キャンバスにある「ドラゴン」タグふせんがある自分の「いきもの」イラスト１枚の攻撃ふせんの合計分のダメージをそれ以外のイラストすべてに与える",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1B79d79yZHqLf7gSdYehy-VIhLLrv1JvM&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1IHbqfpyq0WLGdSdaWKKAU2H03wCLrymu&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761568187732",
+    "name": "戦のデコシール",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "blue": 1
+    },
+    "effectText": "キャンバスにあるイラスト１枚に「バトル」シールを１枚貼る",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1ALNBfsXtzYthaKgZYolD6qdSfyLh-gSA&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1QG434uRmlEbNeHwHUSRANSw_tG8LSvr5&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761568605336",
+    "name": "青色の力",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 1,
+      "blue": 1
+    },
+    "effectText": "キャンバスにあるイラスト１枚に「１」の防御ふせんを１枚貼る",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1cdPLSz3o5hLrWiEAOYmvA1vxQCwuK7w4&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1pNMNhMYyDlw3C_jrKvTKc32EUcJ96KdE&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761568847366",
+    "name": "捨て身の突撃",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "blue": 2
+    },
+    "effectText": "キャンバスにあるイラスト１枚の防御ふせんをすべて攻撃ふせんとする（防御の値は０として扱う）",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=14wQwVP8IkTzRnU1g4W4G4z5W_SZJUGz6&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1lhfrgkArsezgCyAM3_ndfZT4Zgow1UJW&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761580437892",
+    "name": "森林のデコシール",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "green": 1
+    },
+    "effectText": "キャンバスにあるイラスト１枚に「はっぱ」シールを１枚貼る",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1B7IO58cEevIVNhbOCBvwrnan32H1z5iY&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1KuXsDt7kQqmJHCqpYP5nb0IqZcwEcneJ&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761580578490",
+    "name": "芽吹き",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "green": 1
+    },
+    "effectText": "ライフの上から絵具１枚をめくる。それが緑絵具だった場合、パレットに裏側で置く。違った場合は封彩する。",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1UoiLyhNLd6K3kebJQx-jYjDo3RMY3d9y&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1KJXRCQQZH1hc8oCS0N0reMB3HCtDj9bu&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761580699582",
+    "name": "緑色の力",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 1,
+      "green": 1
+    },
+    "effectText": "ライフの上から絵具１枚をパレットに裏側で置く",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1voCzLxW8w4kkE4ylBud4iSZfyNbPQtOI&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1_MIfm2y4Z1ebjgtp5JvqZ99zNAYp0dpR&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778762545688",
+    "name": "まほうのデコシール",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "yellow": 1
+    },
+    "effectText": "キャンバスにあるイラスト１枚に「まほう」シールを１枚貼る",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1RhM3QaC0NR2HSSciw2k9pkBvSjIoufQt&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1eMkVVCWcjTl9nKNsNOIZeZDPGL2Jehp4&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778670323921",
+    "name": "黄色の力",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 1,
+      "yellow": 1
+    },
+    "effectText": "キャンバスにあるイラスト１枚かイラストレーター１人に「１」の貫通ダメージを与える",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=10InaPMRInq6YHHPzXzF0q9MwBJXQuzT8&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=18JcWKvM8y37KkEeMvRa2K-kElr5zz2X7&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778761324743",
+    "name": "黙示録",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 2,
+      "yellow": 4
+    },
+    "effectText": "イラストレーター１人とそのイラストレーターが描いたイラストすべてに「４」の貫通ダメージを与える",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1xUUYb3z43esqifVvxfzhjfCiND-oOHlx&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1MhurxciefUlmWznRWUXdRTBeUqiSfMOg&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778762881871",
+    "name": "大空のデコシール",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "cyan": 1
+    },
+    "effectText": "キャンバスにあるイラスト１枚に「くも」シールを１枚貼る",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1Bwc_z4Sja7KRprwvkJfqYJVIWzetW2d-&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1fQsHBL2O7yvYT-gT3JwsOaJb_X7oyB58&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778671015259",
+    "name": "水色の力",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 1,
+      "cyan": 1
+    },
+    "effectText": "山札の上からカードを２枚引く。手札からカードを１枚をゴミ箱に捨てる",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=15gXsu6bUMODY_Ij-yZIqtzLQpJ-5Rkh5&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1ebq9FZTiMUvawVOWsejrB9DheGSKfnj4&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1779080095201",
+    "name": "知恵の交換",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 1,
+      "cyan": 2
+    },
+    "effectText": "手札からカードを２枚までゴミ箱に捨てる。捨てた枚数だけライフの上から絵具をパレットに裏側で置く",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1vbw5SiXBU2seusXWEV8hf5uEyOYX1iiJ&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1SV2sOr5I6YiJ23nTi0YA6I8Vpii-TTTM&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778763144315",
+    "name": "霊魂のデコシール",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "magenta": 1
+    },
+    "effectText": "キャンバスにあるイラスト１枚に「たましい」シールを１枚貼る",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1VrvJ5tv_PlthGiuKhIQixMrj07chJf7J&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1T95e4y3ZzeKqskf5es91J3za58wnwcqv&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778671401038",
+    "name": "紫色の力",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 1,
+      "magenta": 1
+    },
+    "effectText": "自分のゴミ箱から封彩された絵具を容量の合計が６になるように選んで表側にする",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1eZtD5Oe5pbt2BJzsReoPYXJcS6SjAsus&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1WGRROfyTFIA7RvB18BiJsP7aw9aXfsUK&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778882401156",
+    "name": "魂の取引",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "magenta": 2
+    },
+    "effectText": "ライフの上から絵具１枚を封彩する。山札の上からカードを２枚引く",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1Zj1_w1DbJ53GtZN-zPNzny0EYi1YRqCD&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=18am7GWeZhUF8iTM24vYnjgvBRbBsmPKX&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761483834052",
+    "name": "鉛筆",
+    "type": "アイテム",
+    "tags": [],
+    "recipe": {},
+    "effectText": "山札からイラスト１枚を選んで手札に加える",
+    "ruleText": "アイテムカードは自分の手番に１枚しか使用できない",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1KtMht04kEZdh2anvuYhiH34vRCnzvC_b&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1XktwSM2f064UtgWmWr2xyWj7htf4JNBf&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761486226970",
+    "name": "追加絵具",
+    "type": "アイテム",
+    "tags": [],
+    "recipe": {},
+    "effectText": "ライフの上から絵具１枚をパレットに表側で置く",
+    "ruleText": "アイテムカードは自分の手番に１枚しか使用できない",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1p3-g8I-HeUrxqLpMbn3RgI7rLgjgGoQA&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1ws3RUcThUGuFhWl8DlkRXVfC0Dwtqt9M&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761486333336",
+    "name": "修正液",
+    "type": "アイテム",
+    "tags": [],
+    "recipe": {},
+    "effectText": "キャンバスにあるイラスト１枚のライフから絵具１枚をゴミ箱に捨てる",
+    "ruleText": "アイテムカードは自分の手番に１枚しか使用できない",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1qXFU6FT7Jg_lSlj_Ci56lmMAlgxzRmUp&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1c0gzKEHpvvBcfwtPHtBURXHvzvf4U9Co&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761569064345",
+    "name": "大容量絵具",
+    "type": "アイテム",
+    "tags": [],
+    "recipe": {},
+    "effectText": "ライフの上から絵具２枚をパレットに裏側で置く",
+    "ruleText": "アイテムカードは自分の手番に１枚しか使用できない",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1jl4uKgplE74QvJbkKoIwJX-n0qMU1kLC&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1SvQELKuXFG_7UCsBIp8bVeOJOrFfhqi5&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761569172081",
+    "name": "筆",
+    "type": "アイテム",
+    "tags": [],
+    "recipe": {},
+    "effectText": "ライフの上から絵具１枚をキャンバスにあるイラストのライフに加える",
+    "ruleText": "アイテムカードは自分の手番に１枚しか使用できない",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1TCc5qJA_BJv4IhyM8j5udcOfqglKg7IC&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1AkGKb0BNC3w2k7Vml0SrXmPzR84dFZOP&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761580838751",
+    "name": "雑誌",
+    "type": "アイテム",
+    "tags": [],
+    "recipe": {},
+    "effectText": "山札の上からカードを２枚引く",
+    "ruleText": "アイテムカードは自分の手番に１枚しか使用できない",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1wYLKxNNhoX-fgkhdb1oXE8R6MUxwXjS2&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1whvC2ism8VyubjGOofoZ-kMci6ikp3gH&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1761580966121",
+    "name": "コーヒー",
+    "type": "アイテム",
+    "tags": [],
+    "recipe": {},
+    "effectText": "パレットにある裏側の絵具を２枚まで選んで表側にする",
+    "ruleText": "アイテムカードは自分の手番に１枚しか使用できない",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1Fi84sO0o9XpVUpX82uUgv3z4LiRJ_RLU&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1fCpB4pMJDGiEVbBUC4pxSkDmwhYg-KP2&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1762305491055",
+    "name": "デコシールシート",
+    "type": "アイテム",
+    "tags": [],
+    "recipe": {},
+    "effectText": "キャンバスにあるイラスト１枚に好きなシールを２枚貼る",
+    "ruleText": "アイテムカードは自分の手番に１枚しか使用できない",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1ziVy9NXZTX4hqV9CgaUO0aj_6X1BFowO&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1ah9WWr561AxJfK2430X0seD020RHfqUg&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1762305614684",
+    "name": "教科書",
+    "type": "アイテム",
+    "tags": [],
+    "recipe": {},
+    "effectText": "自分の山札からアイデア１枚を選んで手札に加える",
+    "ruleText": "アイテムカードは自分の手番に１枚しか使用できない",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1AA96VDfZgKteRMAxC-JxxaNGG_9sjdE4&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1i8rskYMK8Bb0jZK5Y5gmEYTXyISiw0Kz&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778706288997",
+    "name": "スポイト",
+    "type": "アイテム",
+    "tags": [],
+    "recipe": {},
+    "effectText": "キャンバスにあるイラスト１枚のライフから絵具２枚を選んで持ち主のパレットに裏側で置く",
+    "ruleText": "アイテムカードは自分の手番に１枚しか使用できない",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1l48RjbpkoZLXXDcf7-UHCy-XthfaSzah&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1Qx94eWzasGSH_9gOt98bTYfpbadIJqJ4&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778739903615",
+    "name": "ハサミ",
+    "type": "アイテム",
+    "tags": [],
+    "recipe": {},
+    "effectText": "キャンバスにあるイラスト１枚をゴミ箱に捨てる。自分の手番を終了する",
+    "ruleText": "アイテムカードは自分の手番に１枚しか使用できない",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1erAk8oSphXEg02eiO1HRR1AWCOM6mDO5&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=16f7ctxE8zvvCuPwpF1wlCOKCU69ocGtV&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778740215217",
+    "name": "万年筆",
+    "type": "アイテム",
+    "tags": [],
+    "recipe": {},
+    "effectText": "ライフの上から絵具２枚を封彩する。ライフの上から絵具２枚をパレットに表側で加える",
+    "ruleText": "アイテムカードは自分の手番に１枚しか使用できない",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=14kui9Te-Dsyjjtv9W4pguDIVztsQSpYb&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1KH2xOeFalUSqyzEip2FV7VhzLOtWc39N&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1778759664865",
+    "name": "水入りバケツ",
+    "type": "アイテム",
+    "tags": [],
+    "recipe": {},
+    "effectText": "キャンバスにあるイラスト１枚に追加で貼られてあるふせんおよびシールをすべて剥がす",
+    "ruleText": "アイテムカードは自分の手番に１枚しか使用できない",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1QJSzD-_qTXvjQ2UuT4WksVNrH-2Dph8k&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1a5owB8bDgBD-lUvL_xEqI1zNxEEx6eeH&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1762306490952",
+    "name": "キュアー",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 3
+    },
+    "effectText": "自分のゴミ箱から封彩された絵具を含む絵具を容量が６以下になるように選び、ライフに戻してシャッフルする",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1jsHtXmBaJQaluVmTyKeM-G31-reKbKPy&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1HcGlqGkFO4J6p6iuyxh3BXfhPuqTB0WZ&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1762307820093",
+    "name": "威圧",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 4
+    },
+    "effectText": "※このイラスト及びこのイラストに描き足されたイラストのすべての攻撃ふせんの値を「２」にする",
+    "subEffectText": "キャンバスにあるイラスト１枚に「※」の効果ふせんを１枚貼る",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "きれい！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1nsbyooUSE9W0m_H184I75gU46ZywYBML&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=16kYkLW6-iiJE24yKv-aJAm5TtLn9B2Mr&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1762346686625",
+    "name": "オーバーフロー",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 3
+    },
+    "effectText": "山札の上からカードを２枚引く。手札からカードを１枚ゴミ箱に捨てる",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1KezTJ7h1oqEznPzQajhrBLHx1MXs3pfM&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=12CpBtodBrPpiMgvbJVHxeBxFu--fV9Ap&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1762347125295",
+    "name": "加筆",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {},
+    "effectText": "キャンバスにあるイラスト１枚のライフに、\n自分のパレットにある絵具を好きな枚数加える",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1mD_UutflVHocOGDAxCyCr0osT2g4CSvG&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1089AB568JTa2WA_tNNzK9xvkGTQ36hz7&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1762347690404",
+    "name": "かさ増し",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 3
+    },
+    "effectText": "ライフの上から絵具１枚をパレットに裏側で置く",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1tnsDoqUyjKNXVTWQTRjE91_3-j8ahagJ&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=18jsmlqzqsxSUGYZfiso7DXNgu-juUrE0&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1762347932379",
+    "name": "知恵の会得",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 4
+    },
+    "effectText": "山札の上からカードを２枚引く",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=13Duv0tTG8l88gcgezuQ6wab924cxRj3W&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=19cFyQDDQd7zuunBZzbEnr4roEHQDpNUP&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1762348385684",
+    "name": "下書き",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 4
+    },
+    "effectText": "山札からイラスト１枚を選んで手札に加える",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=16lmQopnHiw3q_3bDjhYmxEVqaEYHysEu&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1nXnvbBpMn3Im1a7SfBFI2Cszfwocxuz0&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1762348737459",
+    "name": "修正",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 4
+    },
+    "effectText": "キャンバスにあるイラスト１枚のライフから絵具１枚をゴミ箱に捨てる",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1oO2Aa2O90BBjDg5yzesVkizI9Qu9o9j0&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=10zZ0nb5UwEbfpzO7pfFaVT1C2NWxI_Jf&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1762402997858",
+    "name": "知恵の喪失",
+    "type": "アイデア",
+    "tags": [],
+    "recipe": {
+      "white": 3
+    },
+    "effectText": "イラストレーター１人を選ぶ。そのイラストレーターの手札を無作為に１枚選んでゴミ箱に捨てる",
+    "ruleText": "アイデアカードを使用するには、自分のパレットにある絵具を、このカードのレシピ分裏側にする必要がある",
+    "rarity": "いいね！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1UHZrtG3PdCxuvuCEq2ABrtOmyvbRkYkS&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=11liwf3bNP3W5sq5QK1WUjhA5SJ8uiaqx&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  },
+  {
+    "id": "1788622019922",
+    "name": "なたでここ",
+    "type": "アイテム",
+    "tags": [],
+    "recipe": {},
+    "effectText": "ライフの中から絵具を容量が合計で４以下になるように選んでパレットに裏側で置く",
+    "ruleText": "アイテムカードは自分の手番に１枚しか使用できない",
+    "rarity": "すてき！",
+    "painter": "朝日川大地",
+    "illustUrl": "https://drive.google.com/thumbnail?id=1EEC6kvtfdJztCkcykobZepoR10A3BpKT&sz=w800",
+    "pngUrl": "https://drive.google.com/thumbnail?id=1Akyf20k_Yl6Ey_F--Bb0l2zb_FyhrbVM&sz=w800",
+    "isTest": true,
+    "isDeleted": false
+  }
+]

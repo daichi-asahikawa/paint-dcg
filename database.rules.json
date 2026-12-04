@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "rooms": {
+      "$roomKey": {
+        ".read": "auth != null",
+        ".write": "auth != null && (!data.exists() || data.child('players/p1/uid').val() === auth.uid || data.child('players/p2/uid').val() === auth.uid || !data.child('players/p2').exists() || (data.child('players/p1/online').val() !== true && data.child('players/p2/online').val() !== true))",
+        "players": {
+          "p1": {
+            ".validate": "newData.hasChild('uid') && (!data.exists() || data.child('uid').val() === newData.child('uid').val() || (data.parent().child('p1/online').val() !== true && data.parent().child('p2/online').val() !== true))"
+          },
+          "p2": {
+            ".validate": "newData.hasChild('uid') && (!data.exists() || data.child('uid').val() === newData.child('uid').val() || (data.parent().child('p1/online').val() !== true && data.parent().child('p2/online').val() !== true))"
+          }
+        },
+        "gameState": {
+          ".validate": "newData.hasChildren(['schemaVersion', 'stateVersion', 'activePlayer', 'players']) && (!data.exists() || newData.child('stateVersion').val() >= data.child('stateVersion').val())"
+        }
+      }
+    }
+  }
+}
