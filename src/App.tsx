@@ -172,23 +172,44 @@ export function App() {
     }
   }, [savedDecks]);
 
-  const selectedDeck = savedDecks[selectedDeckIndex] ?? savedDecks[0] ?? null;
+  const safeSelectedIndex =
+    selectedDeckIndex < savedDecks.length ? selectedDeckIndex : 0;
+  const selectedDeck = savedDecks[safeSelectedIndex] ?? null;
+
   const deckValidation = useMemo(
     () => (selectedDeck ? validateDeckAndLife(selectedDeck, cardMap) : null),
     [selectedDeck, cardMap]
   );
 
+  // デッキ名＋ルール形式（sketch / dessin）の組で一意管理し、異ルール間の同名上書きを防ぐ
   const handleSaveDeck = (deck: DeckList) => {
+    const cleanName = deck.name.trim() || 'マイデッキ';
+    const normalizedDeck: DeckList = { ...deck, name: cleanName };
+    const existingIdx = savedDecks.findIndex(
+      (d) =>
+        d.name.trim() === cleanName && d.format === normalizedDeck.format
+    );
+    if (existingIdx >= 0) {
+      setSavedDecks((prev) =>
+        prev.map((d, i) => (i === existingIdx ? normalizedDeck : d))
+      );
+      setSelectedDeckIndex(existingIdx);
+    } else {
+      const nextIndex = savedDecks.length;
+      setSavedDecks((prev) => [...prev, normalizedDeck]);
+      setSelectedDeckIndex(nextIndex);
+    }
+  };
+
+  const handleDeleteDeck = (index: number) => {
     setSavedDecks((prev) => {
-      const idx = prev.findIndex((d) => d.name === deck.name);
-      if (idx >= 0) {
-        const copy = [...prev];
-        copy[idx] = deck;
-        setSelectedDeckIndex(idx);
-        return copy;
-      }
-      setSelectedDeckIndex(prev.length);
-      return [...prev, deck];
+      if (index < 0 || index >= prev.length) return prev;
+      return prev.filter((_, i) => i !== index);
+    });
+    setSelectedDeckIndex((prev) => {
+      if (prev === index) return Math.max(0, index - 1);
+      if (prev > index) return prev - 1;
+      return prev;
     });
   };
 
@@ -199,12 +220,13 @@ export function App() {
         initialDeck={selectedDeck ?? undefined}
         savedDecks={savedDecks}
         onSaveDeck={handleSaveDeck}
+        onDeleteDeck={handleDeleteDeck}
         onBack={() => setScreen('home')}
       />
     );
   }
 
-if (screen === 'solo' && selectedDeck) {
+  if (screen === 'solo' && selectedDeck) {
     return (
       <SoloBoard
         cardMap={cardMap}
@@ -293,7 +315,9 @@ if (screen === 'solo' && selectedDeck) {
           {deckValidation && (
             <span
               className={`paint-badge ${
-                deckValidation.valid ? 'paint-badge--online' : 'paint-badge--offline'
+                deckValidation.valid
+                  ? 'paint-badge--online'
+                  : 'paint-badge--offline'
               }`}
             >
               {deckValidation.valid ? 'READY' : 'INVALID'}
@@ -303,18 +327,20 @@ if (screen === 'solo' && selectedDeck) {
 
         <select
           className="paint-select"
-          value={selectedDeckIndex}
+          value={safeSelectedIndex}
           onChange={(e) => setSelectedDeckIndex(Number(e.target.value))}
         >
           {savedDecks.map((d, i) => (
-            <option key={`${d.name}_${i}`} value={i}>
+            <option key={`${d.format}_${d.name}_${i}`} value={i}>
               {d.name}（{FORMAT_RULES[d.format].labelJa}）
             </option>
           ))}
         </select>
 
         {deckValidation && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <div
+            style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}
+          >
             <div
               style={{
                 padding: '8px 10px',
@@ -341,7 +367,9 @@ if (screen === 'solo' && selectedDeck) {
               }}
             >
               <div style={{ fontSize: 10, color: '#94a3b8' }}>ライフ容量</div>
-              <div style={{ fontSize: 15, fontWeight: 900, color: '#fde047' }}>
+              <div
+                style={{ fontSize: 15, fontWeight: 900, color: '#fde047' }}
+              >
                 {deckValidation.lifeBuildCapacity}
                 <span style={{ fontSize: 11, color: '#64748b' }}>
                   {' '}
@@ -398,7 +426,9 @@ if (screen === 'solo' && selectedDeck) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <span className="dcg-mode-icon">🎨</span>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 900 }}>DECK & PALETTE</div>
+              <div style={{ fontSize: 15, fontWeight: 900 }}>
+                DECK & PALETTE
+              </div>
               <div style={{ fontSize: 11, color: '#94a3b8' }}>
                 デッキ束・ライフ束（黒2倍計算）構築＆JSON入出力
               </div>

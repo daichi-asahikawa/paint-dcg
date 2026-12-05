@@ -1,6 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PAINT_COLOR_META } from '../data/paints';
 import {
+  CARD_IDS,
+  countAllStickersOnCanvas,
+  hasTauntEffect,
+  isChariotActive,
+  isEffectActive,
+  isHyakkiYakouActive,
+  isTsuranukiradonActive,
+  resolveCardEffect,
+} from '../effects/index';
+import {
+  ENGINE_CONFIG,
+  activateIllustrationEffect,
   attackWithIllustration,
   chargeLifeToPalette,
   computeIllustrationStats,
@@ -10,7 +22,10 @@ import {
   evaluatePaletteForRecipe,
   getOpponentId,
   hasBlockingOpponentIllustration,
+  hasTauntOpponentIllustration,
+  resolvePendingPrompt,
   sealGarbageForToken,
+  skipLifeChargeToPalette,
   useIdeaCard,
   useItemCard,
 } from '../engine/gameEngine';
@@ -30,11 +45,18 @@ import {
   type StickerId,
 } from '../types/paint';
 import {
+  markImageUrlLoaded,
   resolveBoardAssetCandidates,
   resolveCardImageCandidates,
   resolvePaintImageCandidates,
   resolveStickerImageCandidates,
 } from '../utils/gameAssets';
+import {
+  EffectSelectionModal,
+  needsEffectSelectionModal,
+  type EffectSelectionRequest,
+  type EffectSelectionResult,
+} from './EffectSelectionModal';
 import { ManualAssistModal } from './ManualAssistModal';
 
 export interface BoardProps {
@@ -66,24 +88,79 @@ type DragHoverTarget =
   | { kind: 'illust'; targetId: string }
   | { kind: 'player' };
 
+interface AttachedEffectNoteInfo {
+  id: string;
+  badge: string;
+  title: string;
+  text: string;
+}
+
+interface StatNoteChip {
+  key: string;
+  label: string;
+  rawValue: number;
+  effectiveValue: number;
+  modifiedBy?: string;
+  isNegative: boolean;
+}
+
+/** 盤面タップで事前選択済みならモーダルを省略して即発動できる単体イラスト対象カード */
+const DIRECT_CANVAS_TARGET_CARD_IDS = new Set<string>([
+  CARD_IDS.DECO_ANGEL,
+  CARD_IDS.DECO_DRAGON,
+  CARD_IDS.DECO_BATTLE,
+  CARD_IDS.DECO_FOREST,
+  CARD_IDS.DECO_MAGIC,
+  CARD_IDS.DECO_SKY,
+  CARD_IDS.DECO_SOUL,
+  CARD_IDS.POWER_RED,
+  CARD_IDS.POWER_BLUE,
+  CARD_IDS.SUTEMI_NO_TOTSUGEKI,
+  CARD_IDS.IATSU,
+  CARD_IDS.FUDE,
+  CARD_IDS.HASAMI,
+  CARD_IDS.MIZUIRI_BAKETSU,
+  CARD_IDS.DRAGO_DISASTER,
+]);
+
 const FallbackImg: React.FC<{
   candidates: string[];
   alt: string;
   className?: string;
 }> = ({ candidates, alt, className = 'paint-card-img' }) => {
+  const candidatesKey = candidates.join('|');
   const [idx, setIdx] = useState(0);
+  const [retried, setRetried] = useState(false);
+
   useEffect(() => {
     setIdx(0);
-  }, [candidates]);
+    setRetried(false);
+  }, [candidatesKey]);
+
+  const safeIdx = Math.min(idx, Math.max(0, candidates.length - 1));
+  const currentSrc = candidates[safeIdx] ?? '';
+  const hasRealUrls =
+    candidates.length > 1 && candidates.some((u) => !u.startsWith('data:'));
+
+  useEffect(() => {
+    if (!currentSrc.startsWith('data:') || retried || !hasRealUrls) return;
+    const timer = window.setTimeout(() => {
+      setRetried(true);
+      setIdx(0);
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [currentSrc, retried, hasRealUrls]);
 
   if (candidates.length === 0) return null;
   return (
     <img
-      src={candidates[Math.min(idx, candidates.length - 1)]}
+      src={currentSrc}
       alt={alt}
       className={className}
       draggable={false}
-      loading="lazy"
+      loading="eager"
+      referrerPolicy="no-referrer"
+      onLoad={() => markImageUrlLoaded(currentSrc)}
       onError={() =>
         setIdx((prev) => Math.min(prev + 1, candidates.length - 1))
       }
@@ -94,12 +171,16 @@ const FallbackImg: React.FC<{
 const StickerBadgeImg: React.FC<{ stickerId: StickerId }> = ({ stickerId }) => {
   const def = STICKER_DEFINITIONS[stickerId];
   const candidates = useMemo(
-    () => resolveStickerImageCandidates(stickerId, 160),
+    () => resolveStickerImageCandidates(stickerId, 320),
     [stickerId]
   );
-  const [failed, setFailed] = useState(false);
+  const [idx, setIdx] = useState(0);
 
-  if (candidates.length === 0 || failed) {
+  useEffect(() => {
+    setIdx(0);
+  }, [stickerId]);
+
+  if (candidates.length === 0 || idx >= candidates.length) {
     return (
       <span
         style={{
@@ -115,13 +196,16 @@ const StickerBadgeImg: React.FC<{ stickerId: StickerId }> = ({ stickerId }) => {
       </span>
     );
   }
+  const currentSrc = candidates[idx];
   return (
     <img
-      src={candidates[0]}
+      src={currentSrc}
       alt={def.name}
       title={def.name}
       className="paint-sticker-img"
-      onError={() => setFailed(true)}
+      referrerPolicy="no-referrer"
+      onLoad={() => markImageUrlLoaded(currentSrc)}
+      onError={() => setIdx((prev) => prev + 1)}
     />
   );
 };
@@ -186,10 +270,15 @@ export const SoloBoard: React.FC<BoardProps> = ({
   const [selectedAttackerId, setSelectedAttackerId] = useState<string | null>(
     null
   );
+  const [selectedActivateId, setSelectedActivateId] = useState<string | null>(
+    null
+  );
   const [selectedEffectTarget, setSelectedEffectTarget] = useState<{
     instanceId: string;
     owner: PlayerId;
   } | null>(null);
+  const [effectModalReq, setEffectModalReq] =
+    useState<EffectSelectionRequest | null>(null);
 
   const [inspectTarget, setInspectTarget] = useState<InspectTarget | null>(
     null
@@ -198,9 +287,6 @@ export const SoloBoard: React.FC<BoardProps> = ({
   const [selectedSealIds, setSelectedSealIds] = useState<string[]>([]);
   const [logDrawerOpen, setLogDrawerOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
-  const [dismissedLifePromptTurn, setDismissedLifePromptTurn] = useState<
-    string | null
-  >(null);
   const [toast, setToast] = useState<string | null>(null);
 
   // アクション・エフェクト演出用（相手側にも自動再生）
@@ -240,7 +326,7 @@ export const SoloBoard: React.FC<BoardProps> = ({
     []
   );
   const cardBackCandidates = useMemo(
-    () => resolveBoardAssetCandidates('cardBackDeck', 400),
+    () => resolveBoardAssetCandidates('cardBackDeck', 320),
     []
   );
 
@@ -263,12 +349,13 @@ export const SoloBoard: React.FC<BoardProps> = ({
   const myLifeCap = myState.life.reduce((s, p) => s + p.baseCapacity, 0);
   const oppLifeCap = oppState.life.reduce((s, p) => s + p.baseCapacity, 0);
 
-  const turnPromptKey = `${state.turnNumber}_${viewer}`;
-  const showLifePrompt =
+  // ターン開始時の絵具補充確認モーダル（補充またはスキップするまで表示）
+  const showTurnStartChargeModal =
     isMyTurn &&
+    !state.pendingPrompt &&
     !myState.hasChargedLifeThisTurn &&
-    myState.life.length > 0 &&
-    dismissedLifePromptTurn !== turnPromptKey;
+    !myState.lifeChargeStepDone &&
+    myState.life.length > 0;
 
   const dispatch = async (reducer: (curr: GameState) => EngineActionResult) => {
     setToast(null);
@@ -293,13 +380,17 @@ export const SoloBoard: React.FC<BoardProps> = ({
   const isKakitasuMode =
     selectedHandDef?.category === 'illust' &&
     selectedHandDef.subtype === 'kakitasu';
+  const isSelectedItemBlocked =
+    selectedHandDef?.category === 'item' && myState.hasUsedItemThisTurn;
 
   const hasRecipeIgnoreModifier = state.activeModifiers.some(
     (m) => m.owner === viewer && m.type === 'IGNORE_NEXT_DRAW_RECIPE'
   );
+  const hyakkiActive = isHyakkiYakouActive(state);
   const selectedCardNeedsRecipe =
     selectedHandDef?.category === 'illust' ||
     (selectedHandDef?.category === 'idea' &&
+      selectedHandDef.id !== CARD_IDS.KAHITSU &&
       Object.values(selectedHandDef.recipe).some((v) => (v ?? 0) > 0));
 
   const selectedPalettePaints = myState.palette.filter((p) =>
@@ -310,69 +401,9 @@ export const SoloBoard: React.FC<BoardProps> = ({
       ? evaluatePaletteForRecipe(selectedPalettePaints, selectedHandDef.recipe, {
           ignoreRecipe:
             selectedHandDef.category === 'illust' && hasRecipeIgnoreModifier,
+          treatTokenAsColor: hyakkiActive ? 'magenta' : undefined,
         })
       : null;
-
-  // 先攻1ターン目も攻撃可能
-  const canDirectAttack =
-    !hasBlockingOpponentIllustration(state, opponent) &&
-    Boolean(selectedAttackerId || dragAttack?.isDragging);
-
-  const clearSelections = () => {
-    setSelectedHandId(null);
-    setSelectedPaletteIds([]);
-    setSelectedAttackerId(null);
-    setSelectedEffectTarget(null);
-  };
-
-  const togglePaletteId = (pid: string) => {
-    setSelectedPaletteIds((prev) =>
-      prev.includes(pid) ? prev.filter((x) => x !== pid) : [...prev, pid]
-    );
-  };
-
-  const handleExecutePlay = async (kakitasuTargetId?: string) => {
-    if (!selectedHandCard || !selectedHandDef) return;
-    if (selectedHandDef.category === 'illust') {
-      await dispatch((curr) =>
-        drawIllustrationToCanvas(curr, {
-          playerId: viewer,
-          handInstanceId: selectedHandCard.instanceId,
-          selectedPalettePaintIds: selectedPaletteIds,
-          targetKakitasuIllustId: kakitasuTargetId,
-          cardMap,
-        })
-      );
-      clearSelections();
-      return;
-    }
-    if (selectedHandDef.category === 'idea') {
-      await dispatch((curr) =>
-        useIdeaCard(curr, {
-          playerId: viewer,
-          handInstanceId: selectedHandCard.instanceId,
-          selectedPalettePaintIds: selectedPaletteIds,
-          targetIllustId: selectedEffectTarget?.instanceId,
-          targetOwner: selectedEffectTarget?.owner,
-          cardMap,
-        })
-      );
-      clearSelections();
-      return;
-    }
-    if (selectedHandDef.category === 'item') {
-      await dispatch((curr) =>
-        useItemCard(curr, {
-          playerId: viewer,
-          handInstanceId: selectedHandCard.instanceId,
-          targetIllustId: selectedEffectTarget?.instanceId,
-          targetOwner: selectedEffectTarget?.owner,
-          cardMap,
-        })
-      );
-      clearSelections();
-    }
-  };
 
   const checkDoubleTap = (key: string): boolean => {
     const now = Date.now();
@@ -384,8 +415,25 @@ export const SoloBoard: React.FC<BoardProps> = ({
     return isDouble;
   };
 
+  const oppHasBlockers = hasBlockingOpponentIllustration(state, opponent);
+  const oppHasTaunt = hasTauntOpponentIllustration(state, opponent, cardMap);
+
   const canUnitAttack = (illust: CanvasIllustration): boolean => {
     if (!isMyTurn || illust.subtype === 'haikei') return false;
+    if (
+      !ENGINE_CONFIG.allowFirstTurnAttack &&
+      state.turnNumber === 1 &&
+      viewer === state.firstPlayer
+    ) {
+      return false;
+    }
+    if (
+      illust.cardId === CARD_IDS.TENKAI_NO_KYOSHINZOU &&
+      isEffectActive(illust) &&
+      !illust.stickers.includes('sticker_4')
+    ) {
+      return false;
+    }
     const stats = computeIllustrationStats(state, illust, cardMap);
     const used =
       typeof illust.attacksUsedThisTurn === 'number'
@@ -393,15 +441,494 @@ export const SoloBoard: React.FC<BoardProps> = ({
         : illust.hasAttackedThisTurn
           ? 1
           : 0;
+    if (isChariotActive(illust)) {
+      const attacked = illust.attackedTargetIdsThisTurn ?? [];
+      const remainingOppTargets = oppState.canvas.filter(
+        (c) =>
+          c.subtype !== 'haikei' &&
+          !attacked.includes(c.instanceId) &&
+          (!oppHasTaunt || hasTauntEffect(c, cardMap))
+      );
+      if (remainingOppTargets.length > 0) return true;
+      return !oppHasBlockers && used < stats.maxAttacksPerTurn;
+    }
     return used < stats.maxAttacksPerTurn;
+  };
+
+  const canActivateEffect = (illust: CanvasIllustration): boolean => {
+    if (!isMyTurn || !isEffectActive(illust)) return false;
+    const def = cardMap[illust.cardId];
+    if (!def) return false;
+    const eff = resolveCardEffect(def);
+    if (!eff?.triggers.activated) return false;
+    return !illust.activatedEffectIdsThisTurn.includes(illust.cardId);
+  };
+
+  const activeAttackerId = dragAttack?.attackerId ?? selectedAttackerId;
+  const activeAttackerIllust = activeAttackerId
+    ? myState.canvas.find((c) => c.instanceId === activeAttackerId) ?? null
+    : null;
+
+  const canDirectAttack =
+    Boolean(activeAttackerIllust) &&
+    !oppHasTaunt &&
+    (!oppHasBlockers ||
+      (activeAttackerIllust
+        ? isTsuranukiradonActive(activeAttackerIllust)
+        : false));
+
+  const selectedActivatableIllust = (() => {
+    const id = selectedActivateId ?? selectedAttackerId;
+    if (!id) return null;
+    const found = myState.canvas.find((c) => c.instanceId === id);
+    return found && canActivateEffect(found) ? found : null;
+  })();
+
+  const getAttachedEffectNotes = (
+    illust: CanvasIllustration
+  ): AttachedEffectNoteInfo[] => {
+    const items: AttachedEffectNoteInfo[] = [];
+    for (const mod of state.activeModifiers) {
+      if (mod.targetIllustId !== illust.instanceId) continue;
+      const srcDef = cardMap[mod.sourceCardId];
+      if (mod.type === 'SET_ALL_ATK_NOTES') {
+        const val = mod.value ?? 2;
+        items.push({
+          id: mod.id,
+          badge: `効果:威圧(ATK${val})`,
+          title: srcDef?.name ?? '威圧',
+          text: `※このイラスト及びこのイラストに描き足されたイラストのすべての攻撃ふせんの値を「${val}」にする。`,
+        });
+      } else if (mod.type === 'ZERO_ALL_DEF_NOTES') {
+        items.push({
+          id: mod.id,
+          badge: '効果:突撃(DEF0)',
+          title: srcDef?.name ?? '捨て身の突撃',
+          text: '防御ふせんをすべて攻撃ふせんとする（防御の値は0として扱う）。',
+        });
+      } else if (mod.type === 'GRANT_PIERCE') {
+        items.push({
+          id: mod.id,
+          badge: '効果:貫通付与',
+          title: srcDef?.name ?? '貫通付与',
+          text: 'このイラストの攻撃は防御ふせんを無視する。',
+        });
+      } else if (mod.type === 'ALLOW_EXTRA_ATTACK') {
+        items.push({
+          id: mod.id,
+          badge: `効果:追撃+${mod.value ?? 1}`,
+          title: srcDef?.name ?? '追加攻撃',
+          text: `このターンの攻撃回数上限 +${mod.value ?? 1}。`,
+        });
+      }
+    }
+    return items;
+  };
+
+  const buildNoteChips = (
+    illust: CanvasIllustration,
+    owner: PlayerId
+  ): { atkChips: StatNoteChip[]; defChips: StatNoteChip[] } => {
+    const magicCount = countAllStickersOnCanvas(state, 'magic');
+    const setAtkMod = state.activeModifiers.find(
+      (m) =>
+        m.type === 'SET_ALL_ATK_NOTES' &&
+        (!m.targetIllustId || m.targetIllustId === illust.instanceId)
+    );
+    const zeroDefMod = state.activeModifiers.find(
+      (m) =>
+        m.type === 'ZERO_ALL_DEF_NOTES' &&
+        (!m.targetIllustId || m.targetIllustId === illust.instanceId)
+    );
+
+    const atkChips: StatNoteChip[] = [];
+    const defChips: StatNoteChip[] = [];
+
+    for (const n of illust.notes) {
+      if (n.suppressed) continue;
+      const srcName = n.sourceCardId ? cardMap[n.sourceCardId]?.name : undefined;
+
+      if (n.kind === 'atk') {
+        let rawVal = n.value;
+        let label = '追加ふせん';
+        if (n.source === 'base') {
+          if (illust.cardId === CARD_IDS.EAGLENIX && isEffectActive(illust)) {
+            rawVal = state.players[owner].hand.length;
+            label = '基礎(手札枚数)';
+          } else {
+            label = '基礎';
+          }
+        } else if (n.source === 'kakitasu') {
+          if (n.sourceCardId === CARD_IDS.SUTEKI_NA_STICK) {
+            rawVal = magicCount;
+            label = `かきたし(${srcName ?? 'ステッキ'}:まほう×${magicCount})`;
+          } else {
+            label = `かきたし(${srcName ?? 'かきたし'})`;
+          }
+        } else {
+          label = srcName
+            ? srcName
+            : rawVal < 0
+              ? '手動調整'
+              : '手動ふせん';
+        }
+
+        const isNeg = rawVal < 0;
+        const effVal =
+          !isNeg && setAtkMod && typeof setAtkMod.value === 'number'
+            ? setAtkMod.value
+            : rawVal;
+        atkChips.push({
+          key: n.id,
+          label,
+          rawValue: rawVal,
+          effectiveValue: effVal,
+          modifiedBy:
+            !isNeg && setAtkMod && effVal !== rawVal
+              ? cardMap[setAtkMod.sourceCardId]?.name ?? '威圧'
+              : undefined,
+          isNegative: isNeg,
+        });
+      } else {
+        const rawVal = n.value;
+        let label = '追加ふせん';
+        if (n.source === 'base') {
+          label = '基礎';
+        } else if (n.source === 'kakitasu') {
+          label = `かきたし(${srcName ?? 'かきたし'})`;
+        } else {
+          label = srcName
+            ? srcName
+            : rawVal < 0
+              ? '手動調整'
+              : '手動ふせん';
+        }
+        const effVal = zeroDefMod ? 0 : rawVal;
+        defChips.push({
+          key: n.id,
+          label,
+          rawValue: rawVal,
+          effectiveValue: effVal,
+          modifiedBy:
+            zeroDefMod && rawVal !== 0
+              ? cardMap[zeroDefMod.sourceCardId]?.name ?? '捨て身の突撃'
+              : undefined,
+          isNegative: rawVal < 0,
+        });
+      }
+    }
+
+    // 常在効果による攻撃・防御ふせん（武神ヤマト・ジャンヌダルク）
+    if (
+      illust.cardId === CARD_IDS.BUSHIN_YAMATO &&
+      isEffectActive(illust) &&
+      illust.attachedKakitasu.length > 0
+    ) {
+      for (let i = 0; i < illust.attachedKakitasu.length; i += 1) {
+        const effVal =
+          setAtkMod && typeof setAtkMod.value === 'number'
+            ? setAtkMod.value
+            : 1;
+        atkChips.push({
+          key: `yamato_${i}`,
+          label: `武神ヤマト(かきたし#${i + 1})`,
+          rawValue: 1,
+          effectiveValue: effVal,
+          modifiedBy:
+            setAtkMod && effVal !== 1
+              ? cardMap[setAtkMod.sourceCardId]?.name ?? '威圧'
+              : undefined,
+          isNegative: false,
+        });
+      }
+    }
+
+    if (illust.stickers.includes('sticker_4')) {
+      const jeanneCount = state.players[owner].canvas.filter(
+        (c) => c.cardId === CARD_IDS.JEANNE_D_ARC && isEffectActive(c)
+      ).length;
+      for (let i = 0; i < jeanneCount; i += 1) {
+        const effAtk =
+          setAtkMod && typeof setAtkMod.value === 'number'
+            ? setAtkMod.value
+            : 1;
+        atkChips.push({
+          key: `jeanne_atk_${i}`,
+          label: 'ジャンヌダルク(わっか)',
+          rawValue: 1,
+          effectiveValue: effAtk,
+          modifiedBy:
+            setAtkMod && effAtk !== 1
+              ? cardMap[setAtkMod.sourceCardId]?.name ?? '威圧'
+              : undefined,
+          isNegative: false,
+        });
+        defChips.push({
+          key: `jeanne_def_${i}`,
+          label: 'ジャンヌダルク(わっか)',
+          rawValue: 1,
+          effectiveValue: zeroDefMod ? 0 : 1,
+          modifiedBy: zeroDefMod
+            ? cardMap[zeroDefMod.sourceCardId]?.name ?? '捨て身の突撃'
+            : undefined,
+          isNegative: false,
+        });
+      }
+    }
+
+    return { atkChips, defChips };
+  };
+
+  const clearSelections = () => {
+    setSelectedHandId(null);
+    setSelectedPaletteIds([]);
+    setSelectedAttackerId(null);
+    setSelectedActivateId(null);
+    setSelectedEffectTarget(null);
+    setEffectModalReq(null);
+  };
+
+  const togglePaletteId = (pid: string) => {
+    setSelectedPaletteIds((prev) =>
+      prev.includes(pid) ? prev.filter((x) => x !== pid) : [...prev, pid]
+    );
+  };
+
+  const executePlayWithSelection = async (
+    cardInstId: string,
+    cardDef: CardDefinition,
+    paletteIds: string[],
+    selection?: EffectSelectionResult,
+    kakitasuTargetId?: string
+  ) => {
+    if (cardDef.category === 'illust') {
+      await dispatch((curr) =>
+        drawIllustrationToCanvas(curr, {
+          playerId: viewer,
+          handInstanceId: cardInstId,
+          selectedPalettePaintIds: paletteIds,
+          targetKakitasuIllustId: kakitasuTargetId,
+          targetIllustId: selection?.targetIllustId,
+          targetOwner: selection?.targetOwner,
+          selectedIds: selection?.selectedIds,
+          cardMap,
+        })
+      );
+      clearSelections();
+      return;
+    }
+    if (cardDef.category === 'idea') {
+      await dispatch((curr) =>
+        useIdeaCard(curr, {
+          playerId: viewer,
+          handInstanceId: cardInstId,
+          selectedPalettePaintIds: paletteIds,
+          targetIllustId: selection?.targetIllustId,
+          targetOwner: selection?.targetOwner,
+          selectedIds: selection?.selectedIds,
+          cardMap,
+        })
+      );
+      clearSelections();
+      return;
+    }
+    if (cardDef.category === 'item') {
+      await dispatch((curr) =>
+        useItemCard(curr, {
+          playerId: viewer,
+          handInstanceId: cardInstId,
+          targetIllustId: selection?.targetIllustId,
+          targetOwner: selection?.targetOwner,
+          selectedIds: selection?.selectedIds,
+          cardMap,
+        })
+      );
+      clearSelections();
+    }
+  };
+
+  const handleExecutePlay = async (kakitasuTargetId?: string) => {
+    if (!selectedHandCard || !selectedHandDef) return;
+
+    // 選択モーダルを開く前に、アイテム1ターン1回制限を事前チェック
+    if (selectedHandDef.category === 'item' && myState.hasUsedItemThisTurn) {
+      setToast('アイテムは自分の手番に1度しか使用できません。');
+      return;
+    }
+
+    if (selectedHandDef.category === 'illust') {
+      if (
+        !kakitasuTargetId &&
+        needsEffectSelectionModal(selectedHandDef, 'draw_illust', state, viewer)
+      ) {
+        setEffectModalReq({
+          trigger: 'draw_illust',
+          cardDef: selectedHandDef,
+          sourceHandInstanceId: selectedHandCard.instanceId,
+        });
+        return;
+      }
+      await executePlayWithSelection(
+        selectedHandCard.instanceId,
+        selectedHandDef,
+        selectedPaletteIds,
+        undefined,
+        kakitasuTargetId
+      );
+      return;
+    }
+
+    const trigger =
+      selectedHandDef.category === 'idea' ? 'use_idea' : 'use_item';
+
+    if (
+      selectedEffectTarget &&
+      DIRECT_CANVAS_TARGET_CARD_IDS.has(selectedHandDef.id)
+    ) {
+      await executePlayWithSelection(
+        selectedHandCard.instanceId,
+        selectedHandDef,
+        selectedPaletteIds,
+        {
+          targetIllustId: selectedEffectTarget.instanceId,
+          targetOwner: selectedEffectTarget.owner,
+        }
+      );
+      return;
+    }
+
+    if (needsEffectSelectionModal(selectedHandDef, trigger, state, viewer)) {
+      setEffectModalReq({
+        trigger,
+        cardDef: selectedHandDef,
+        sourceHandInstanceId: selectedHandCard.instanceId,
+        initialSelectedIds:
+          selectedHandDef.id === CARD_IDS.KAHITSU
+            ? selectedPaletteIds
+            : undefined,
+      });
+      return;
+    }
+
+    await executePlayWithSelection(
+      selectedHandCard.instanceId,
+      selectedHandDef,
+      selectedPaletteIds,
+      selectedEffectTarget
+        ? {
+            targetIllustId: selectedEffectTarget.instanceId,
+            targetOwner: selectedEffectTarget.owner,
+          }
+        : undefined
+    );
+  };
+
+  const handleTriggerActivatedEffect = async (illust: CanvasIllustration) => {
+    const def = cardMap[illust.cardId];
+    if (!def) return;
+    if (needsEffectSelectionModal(def, 'activated', state, viewer)) {
+      setInspectTarget(null);
+      setEffectModalReq({
+        trigger: 'activated',
+        cardDef: def,
+        sourceIllustId: illust.instanceId,
+      });
+      return;
+    }
+    await dispatch((curr) =>
+      activateIllustrationEffect(curr, {
+        playerId: viewer,
+        sourceIllustId: illust.instanceId,
+        cardMap,
+      })
+    );
+    clearSelections();
+  };
+
+  const handleConfirmEffectModal = async (result: EffectSelectionResult) => {
+    const req = effectModalReq;
+    if (!req) return;
+    setEffectModalReq(null);
+
+    if (req.trigger === 'activated' && req.sourceIllustId) {
+      await dispatch((curr) =>
+        activateIllustrationEffect(curr, {
+          playerId: viewer,
+          sourceIllustId: req.sourceIllustId!,
+          targetIllustId: result.targetIllustId,
+          targetOwner: result.targetOwner,
+          selectedIds: result.selectedIds,
+          cardMap,
+        })
+      );
+      clearSelections();
+      return;
+    }
+
+    if (req.sourceHandInstanceId) {
+      await executePlayWithSelection(
+        req.sourceHandInstanceId,
+        req.cardDef,
+        selectedPaletteIds,
+        result
+      );
+    }
+  };
+
+  // 1人回し時はどちらのプレイヤーの誘発でも操作可能にし、オンライン対戦時は自分のプロンプトのみ開く
+  const activePromptActor: PlayerId | null = state.pendingPrompt
+    ? fixedPerspective
+      ? state.pendingPrompt.playerId === viewer
+        ? viewer
+        : null
+      : state.pendingPrompt.playerId
+    : null;
+
+  const handleConfirmPendingPrompt = async (result: EffectSelectionResult) => {
+    if (!state.pendingPrompt || !activePromptActor) return;
+    await dispatch((curr) =>
+      resolvePendingPrompt(curr, {
+        playerId: activePromptActor,
+        cancelled: false,
+        selectedIds: result.selectedIds,
+        cardMap,
+      })
+    );
+  };
+
+  const handleCancelPendingPrompt = async () => {
+    if (!state.pendingPrompt || !activePromptActor) return;
+    await dispatch((curr) =>
+      resolvePendingPrompt(curr, {
+        playerId: activePromptActor,
+        cancelled: true,
+        cardMap,
+      })
+    );
+  };
+
+  const isOpponentIllustValidAttackTarget = (
+    oppIllust: CanvasIllustration,
+    attacker: CanvasIllustration | null
+  ): boolean => {
+    if (!attacker || oppIllust.subtype === 'haikei') return false;
+    if (oppHasTaunt && !hasTauntEffect(oppIllust, cardMap)) return false;
+    if (
+      isChariotActive(attacker) &&
+      (attacker.attackedTargetIdsThisTurn ?? []).includes(oppIllust.instanceId)
+    ) {
+      return false;
+    }
+    return true;
   };
 
   const detectDragTarget = (
     clientX: number,
-    clientY: number
+    clientY: number,
+    attacker: CanvasIllustration | null
   ): DragHoverTarget | null => {
     for (const c of oppState.canvas) {
-      if (c.subtype === 'haikei') continue;
+      if (!isOpponentIllustValidAttackTarget(c, attacker)) continue;
       const el = oppCardRefs.current[c.instanceId];
       if (!el) continue;
       const rect = el.getBoundingClientRect();
@@ -414,10 +941,11 @@ export const SoloBoard: React.FC<BoardProps> = ({
         return { kind: 'illust', targetId: c.instanceId };
       }
     }
-    if (
-      !hasBlockingOpponentIllustration(state, opponent) &&
-      oppDirectRef.current
-    ) {
+    const allowDirect =
+      !oppHasTaunt &&
+      (!oppHasBlockers ||
+        (attacker ? isTsuranukiradonActive(attacker) : false));
+    if (allowDirect && oppDirectRef.current) {
       const rect = oppDirectRef.current.getBoundingClientRect();
       if (
         clientX >= rect.left - 12 &&
@@ -460,8 +988,11 @@ export const SoloBoard: React.FC<BoardProps> = ({
     const cy = e.clientY - boardRect.top;
     const dist = Math.hypot(cx - dragAttack.startX, cy - dragAttack.startY);
     const dragging = dragAttack.isDragging || dist > 14;
+    const attacker =
+      myState.canvas.find((c) => c.instanceId === dragAttack.attackerId) ??
+      null;
     const hoverTarget = dragging
-      ? detectDragTarget(e.clientX, e.clientY)
+      ? detectDragTarget(e.clientX, e.clientY, attacker)
       : null;
     setDragAttack({
       ...dragAttack,
@@ -480,7 +1011,10 @@ export const SoloBoard: React.FC<BoardProps> = ({
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
     if (dragAttack && dragAttack.isDragging) {
-      const target = detectDragTarget(e.clientX, e.clientY);
+      const attacker =
+        myState.canvas.find((c) => c.instanceId === dragAttack.attackerId) ??
+        null;
+      const target = detectDragTarget(e.clientX, e.clientY, attacker);
       const attackerId = dragAttack.attackerId;
       setDragAttack(null);
       if (target?.kind === 'illust') {
@@ -521,7 +1055,8 @@ export const SoloBoard: React.FC<BoardProps> = ({
     if (
       isMyTurn &&
       selectedHandDef &&
-      (selectedHandDef.category === 'idea' || selectedHandDef.category === 'item')
+      (selectedHandDef.category === 'idea' ||
+        selectedHandDef.category === 'item')
     ) {
       setSelectedEffectTarget((prev) =>
         prev?.instanceId === illust.instanceId
@@ -532,12 +1067,21 @@ export const SoloBoard: React.FC<BoardProps> = ({
     }
     if (canUnitAttack(illust)) {
       setSelectedHandId(null);
+      setSelectedActivateId(null);
       setSelectedAttackerId((prev) =>
         prev === illust.instanceId ? null : illust.instanceId
       );
-    } else {
-      setInspectTarget({ kind: 'canvas', illust, owner: viewer });
+      return;
     }
+    if (canActivateEffect(illust)) {
+      setSelectedHandId(null);
+      setSelectedAttackerId(null);
+      setSelectedActivateId((prev) =>
+        prev === illust.instanceId ? null : illust.instanceId
+      );
+      return;
+    }
+    setInspectTarget({ kind: 'canvas', illust, owner: viewer });
   };
 
   const handleTapOpponentCanvasCard = async (illust: CanvasIllustration) => {
@@ -560,7 +1104,8 @@ export const SoloBoard: React.FC<BoardProps> = ({
     if (
       isMyTurn &&
       selectedHandDef &&
-      (selectedHandDef.category === 'idea' || selectedHandDef.category === 'item')
+      (selectedHandDef.category === 'idea' ||
+        selectedHandDef.category === 'item')
     ) {
       setSelectedEffectTarget((prev) =>
         prev?.instanceId === illust.instanceId
@@ -573,9 +1118,7 @@ export const SoloBoard: React.FC<BoardProps> = ({
   };
 
   const handOverlapPx =
-    myState.hand.length > 5
-      ? -Math.min(28, (myState.hand.length - 5) * 6)
-      : 4;
+    myState.hand.length > 5 ? -Math.min(28, (myState.hand.length - 5) * 6) : 4;
   const paletteOverlapPx =
     myState.palette.length > 6
       ? -Math.min(18, (myState.palette.length - 6) * 4)
@@ -583,6 +1126,9 @@ export const SoloBoard: React.FC<BoardProps> = ({
 
   const faceUpGarbagePaints = myState.garbagePaints.filter(
     (p) => p.faceUp && !p.sealed
+  );
+  const sealedGarbagePaints = myState.garbagePaints.filter(
+    (p) => p.sealed || !p.faceUp
   );
   const sealCapSum = faceUpGarbagePaints
     .filter((p) => selectedSealIds.includes(p.instanceId))
@@ -616,13 +1162,109 @@ export const SoloBoard: React.FC<BoardProps> = ({
       <FallbackImg
         candidates={
           pt.faceUp
-            ? resolvePaintImageCandidates(pt, 240)
+            ? resolvePaintImageCandidates(pt, 320)
             : cardBackCandidates
         }
         alt={pt.faceUp ? `${pt.color}${pt.baseCapacity}` : '裏絵具'}
       />
     </button>
   );
+
+  const renderUnitKeywordBadges = (
+    c: CanvasIllustration,
+    stats: ReturnType<typeof computeIllustrationStats>,
+    isOwn: boolean
+  ) => {
+    const badges: Array<{ key: string; label: string; bg: string; color: string }> = [];
+    if (c.effectNegated) {
+      badges.push({
+        key: 'negated',
+        label: '効果無',
+        bg: '#475569',
+        color: '#e2e8f0',
+      });
+    } else {
+      if (hasTauntEffect(c, cardMap)) {
+        badges.push({
+          key: 'taunt',
+          label: '🛡挑発',
+          bg: '#0284c7',
+          color: '#ffffff',
+        });
+      }
+      if (stats.hasPierce) {
+        badges.push({
+          key: 'pierce',
+          label: '貫通',
+          bg: '#dc2626',
+          color: '#ffffff',
+        });
+      }
+      if (isOwn && canActivateEffect(c)) {
+        badges.push({
+          key: 'activate',
+          label: '⚡起動',
+          bg: '#f59e0b',
+          color: '#0f172a',
+        });
+      }
+    }
+    // 貼られている効果ふせん（威圧・捨て身の突撃 等）の明記バッジ
+    const effectNotes = getAttachedEffectNotes(c);
+    for (const en of effectNotes) {
+      badges.push({
+        key: en.id,
+        label: en.badge,
+        bg: '#ea580c',
+        color: '#ffffff',
+      });
+    }
+    if (c.attachedKakitasu.length > 0) {
+      badges.push({
+        key: 'kaki',
+        label: `+${c.attachedKakitasu.length}`,
+        bg: '#f97316',
+        color: '#ffffff',
+      });
+    }
+    if (badges.length === 0) return null;
+    return (
+      <div
+        style={{
+          position: 'absolute',
+          top: 2,
+          left: 2,
+          zIndex: 3,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 2,
+          pointerEvents: 'none',
+          maxWidth: 'calc(100% - 4px)',
+        }}
+      >
+        {badges.map((b) => (
+          <span
+            key={b.key}
+            style={{
+              fontSize: 7.5,
+              fontWeight: 900,
+              padding: '1px 4px',
+              borderRadius: 4,
+              background: b.bg,
+              color: b.color,
+              lineHeight: 1.2,
+              boxShadow: '0 1px 3px rgba(0,0,0,0.65)',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}
+          >
+            {b.label}
+          </span>
+        ))}
+      </div>
+    );
+  };
 
   return (
     <div className="paint-app-shell" ref={boardRef}>
@@ -644,7 +1286,7 @@ export const SoloBoard: React.FC<BoardProps> = ({
                 <FallbackImg
                   candidates={resolveCardImageCandidates(
                     cardMap[activeActionFx.cardId],
-                    240
+                    320
                   )}
                   alt={cardMap[activeActionFx.cardId].name}
                 />
@@ -657,11 +1299,12 @@ export const SoloBoard: React.FC<BoardProps> = ({
                 fontSize: 10,
                 fontWeight: 800,
                 letterSpacing: '0.06em',
-                color:
-                  activeActionFx.actor !== viewer ? '#fda4af' : '#7dd3fc',
+                color: activeActionFx.actor !== viewer ? '#fda4af' : '#7dd3fc',
               }}
             >
-              {activeActionFx.actor === viewer ? 'YOUR ACTION' : 'OPPONENT ACTION'}
+              {activeActionFx.actor === viewer
+                ? 'YOUR ACTION'
+                : 'OPPONENT ACTION'}
             </div>
             <div style={{ fontSize: 13.5, fontWeight: 900, color: '#ffffff' }}>
               {activeActionFx.title}
@@ -695,6 +1338,21 @@ export const SoloBoard: React.FC<BoardProps> = ({
             <span style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>
               {viewer.toUpperCase()}
             </span>
+            {hyakkiActive && (
+              <span
+                style={{
+                  fontSize: 9,
+                  fontWeight: 800,
+                  padding: '1px 5px',
+                  borderRadius: 999,
+                  background: 'rgba(192, 38, 211, 0.28)',
+                  color: '#f0abfc',
+                  border: '1px solid rgba(217, 70, 239, 0.5)',
+                }}
+              >
+                百鬼夜行中
+              </span>
+            )}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <span style={{ fontSize: 10 }}>
@@ -727,7 +1385,9 @@ export const SoloBoard: React.FC<BoardProps> = ({
               )}
               <div className="paint-pile-badge">
                 <span className="paint-pile-label">DECK</span>
-                <span className="paint-pile-count">{oppState.storage.length}</span>
+                <span className="paint-pile-count">
+                  {oppState.storage.length}
+                </span>
               </div>
             </div>
 
@@ -773,7 +1433,7 @@ export const SoloBoard: React.FC<BoardProps> = ({
                 <FallbackImg
                   candidates={resolveCardImageCandidates(
                     cardMap[oppLastGarbageCard.cardId],
-                    180
+                    320
                   )}
                   alt="相手ゴミ箱"
                 />
@@ -815,10 +1475,13 @@ export const SoloBoard: React.FC<BoardProps> = ({
           oppState.canvas.map((c) => {
             const def = cardMap[c.cardId];
             const stats = computeIllustrationStats(state, c, cardMap);
-            const targetable =
-              (Boolean(selectedAttackerId) ||
-                dragAttack?.hoverTarget?.kind === 'illust') &&
-              c.subtype !== 'haikei';
+            const targetable = isOpponentIllustValidAttackTarget(
+              c,
+              activeAttackerIllust
+            );
+            const isEffectSelected =
+              selectedEffectTarget?.owner === opponent &&
+              selectedEffectTarget.instanceId === c.instanceId;
             const isDragHovered =
               dragAttack?.hoverTarget?.kind === 'illust' &&
               dragAttack.hoverTarget.targetId === c.instanceId;
@@ -838,9 +1501,13 @@ export const SoloBoard: React.FC<BoardProps> = ({
                 }}
                 className={`paint-canvas-unit ${
                   c.subtype === 'haikei' ? 'paint-canvas-unit--haikei' : ''
-                } ${targetable || isDragHovered ? 'paint-canvas-unit--targetable' : ''} ${
-                  isHit ? 'paint-canvas-unit--hit' : ''
-                } ${isSummoned ? 'paint-canvas-unit--summon' : ''}`}
+                } ${isEffectSelected ? 'paint-canvas-unit--selected' : ''} ${
+                  targetable || isDragHovered
+                    ? 'paint-canvas-unit--targetable'
+                    : ''
+                } ${isHit ? 'paint-canvas-unit--hit' : ''} ${
+                  isSummoned ? 'paint-canvas-unit--summon' : ''
+                }`}
                 onClick={() => handleTapOpponentCanvasCard(c)}
               >
                 {isHit && activeActionFx?.damage !== undefined && (
@@ -850,28 +1517,14 @@ export const SoloBoard: React.FC<BoardProps> = ({
                       : 'GUARD'}
                   </span>
                 )}
-                {c.attachedKakitasu.length > 0 && (
-                  <span
-                    style={{
-                      position: 'absolute',
-                      top: 2,
-                      left: 2,
-                      zIndex: 3,
-                      fontSize: 8.5,
-                      fontWeight: 900,
-                      padding: '1px 4px',
-                      borderRadius: 4,
-                      background: '#f97316',
-                      color: '#fff',
-                    }}
-                  >
-                    +{c.attachedKakitasu.length}
-                  </span>
-                )}
+                {renderUnitKeywordBadges(c, stats, false)}
                 {c.stickers.length > 0 && (
                   <div className="paint-unit-stickers">
-                    {c.stickers.map((sid) => (
-                      <StickerBadgeImg key={sid} stickerId={sid} />
+                    {c.stickers.map((sid, idx) => (
+                      <StickerBadgeImg
+                        key={`${sid}_${idx}`}
+                        stickerId={sid}
+                      />
                     ))}
                   </div>
                 )}
@@ -924,92 +1577,101 @@ export const SoloBoard: React.FC<BoardProps> = ({
               : ''
         }`}
       >
-        {showLifePrompt && !selectedHandDef && !selectedAttackerId ? (
-          <>
-            <span>🎨 ライフから1枚パレットに補充しますか？</span>
-            <div style={{ display: 'flex', gap: 5, flexShrink: 0 }}>
-              <button
-                type="button"
-                className="paint-btn paint-btn--gold"
-                style={{ padding: '4px 10px', fontSize: 11 }}
-                onClick={async () => {
-                  setDismissedLifePromptTurn(turnPromptKey);
-                  await dispatch((curr) => chargeLifeToPalette(curr, viewer));
-                }}
-              >
-                補充する
-              </button>
-              <button
-                type="button"
-                className="paint-btn paint-btn--ghost"
-                style={{ padding: '4px 8px', fontSize: 10.5 }}
-                onClick={() => setDismissedLifePromptTurn(turnPromptKey)}
-              >
-                しない
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <span
-              style={{
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {state.winner
-                ? `🏆 勝者: ${state.winner.toUpperCase()} (${state.winReason})`
-                : toast
-                  ? `⚠ ${toast}`
-                  : isKakitasuMode
-                    ? liveRecipeEval?.ok
-                      ? '✨ かきたし先の自分イラストをタップ！'
-                      : `🎨 絵具を選択: ${liveRecipeEval?.reason ?? ''}`
-                    : selectedAttackerId
-                      ? canDirectAttack
-                        ? '🎯 相手 LIFE をタップして直接攻撃！'
-                        : '⚔️ 攻撃対象の相手イラストをタップ'
-                      : selectedHandDef
-                        ? `${selectedHandDef.name}: ${
+        <span className="paint-guide-text">
+          {state.winner
+            ? `🏆 勝者: ${state.winner.toUpperCase()} (${state.winReason})`
+            : state.pendingPrompt && !activePromptActor
+              ? `⏳ 相手が「${cardMap[state.pendingPrompt.sourceCardId]?.name ?? '効果'}」を選択中...`
+              : toast
+                ? `⚠ ${toast}`
+              : isKakitasuMode
+                ? liveRecipeEval?.ok
+                  ? '✨ かきたし先の自分イラストをタップ！'
+                  : `🎨 絵具を選択: ${liveRecipeEval?.reason ?? ''}`
+                : selectedAttackerId
+                  ? canDirectAttack
+                    ? oppHasBlockers
+                      ? '🎯 相手イラスト または 相手LIFE(1ダメ) をタップ！'
+                      : '🎯 相手 LIFE をタップして直接攻撃！'
+                    : oppHasTaunt
+                      ? '🛡 挑発を持つ相手イラストをタップして攻撃'
+                      : '⚔️ 攻撃対象の相手イラストをタップ'
+                  : selectedActivatableIllust
+                    ? `⚡ 「${cardMap[selectedActivatableIllust.cardId]?.name ?? ''}」の起動効果を発動できます`
+                    : selectedHandDef
+                      ? isSelectedItemBlocked
+                        ? `${selectedHandDef.name}: このターンすでにアイテムを使用済みです`
+                        : `${selectedHandDef.name}: ${
                             liveRecipeEval
                               ? liveRecipeEval.ok
                                 ? '準備OK'
                                 : liveRecipeEval.reason
                               : '使用可能'
                           }`
-                        : 'ドラッグ矢印またはタップで攻撃・ダブルタップで詳細'}
-            </span>
+                      : 'ドラッグ矢印またはタップで攻撃・ダブルタップで詳細'}
+        </span>
 
-            <div style={{ display: 'flex', gap: 5, flexShrink: 0 }}>
-              {selectedHandDef && (
-                <button
-                  type="button"
-                  className="paint-btn paint-btn--ghost"
-                  style={{ padding: '4px 8px', fontSize: 10 }}
-                  onClick={() =>
-                    setInspectTarget({ kind: 'hand', card: selectedHandDef })
-                  }
-                >
-                  詳細
-                </button>
+        <div style={{ display: 'flex', gap: 5, flexShrink: 0 }}>
+          {selectedActivatableIllust && isMyTurn && (
+            <button
+              type="button"
+              className="paint-btn paint-btn--gold"
+              style={{ padding: '4px 10px', fontSize: 10.5 }}
+              onClick={() =>
+                handleTriggerActivatedEffect(selectedActivatableIllust)
+              }
+            >
+              ⚡ 起動効果
+            </button>
+          )}
+          {selectedActivateId && !selectedHandDef && (
+            <button
+              type="button"
+              className="paint-btn paint-btn--ghost"
+              style={{ padding: '4px 8px', fontSize: 10 }}
+              onClick={() => {
+                const found = myState.canvas.find(
+                  (c) => c.instanceId === selectedActivateId
+                );
+                if (found) {
+                  setInspectTarget({
+                    kind: 'canvas',
+                    illust: found,
+                    owner: viewer,
+                  });
+                }
+              }}
+            >
+              詳細
+            </button>
+          )}
+          {selectedHandDef && (
+            <button
+              type="button"
+              className="paint-btn paint-btn--ghost"
+              style={{ padding: '4px 8px', fontSize: 10 }}
+              onClick={() =>
+                setInspectTarget({ kind: 'hand', card: selectedHandDef })
+              }
+            >
+              詳細
+            </button>
+          )}
+          {selectedHandDef && !isKakitasuMode && isMyTurn && (
+            <button
+              type="button"
+              className="paint-btn paint-btn--gold"
+              style={{ padding: '4px 11px', fontSize: 11 }}
+              disabled={Boolean(
+                (selectedCardNeedsRecipe && !liveRecipeEval?.ok) ||
+                  isSelectedItemBlocked
               )}
-              {selectedHandDef && !isKakitasuMode && isMyTurn && (
-                <button
-                  type="button"
-                  className="paint-btn paint-btn--gold"
-                  style={{ padding: '4px 11px', fontSize: 11 }}
-                  disabled={Boolean(
-                    selectedCardNeedsRecipe && !liveRecipeEval?.ok
-                  )}
-                  onClick={() => handleExecutePlay()}
-                >
-                  {selectedHandDef.category === 'illust' ? '🎨 描く' : '✨ 使用'}
-                </button>
-              )}
-            </div>
-          </>
-        )}
+              onClick={() => handleExecutePlay()}
+            >
+              {selectedHandDef.category === 'illust' ? '🎨 描く' : '✨ 使用'}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* 5) 自分キャンバス */}
@@ -1026,17 +1688,14 @@ export const SoloBoard: React.FC<BoardProps> = ({
             const def = cardMap[c.cardId];
             const stats = computeIllustrationStats(state, c, cardMap);
             const ready = canUnitAttack(c);
-            const used =
-              typeof c.attacksUsedThisTurn === 'number'
-                ? c.attacksUsedThisTurn
-                : c.hasAttackedThisTurn
-                  ? 1
-                  : 0;
+            const activateReady = canActivateEffect(c);
             const exhausted =
-              c.subtype !== 'haikei' && used >= stats.maxAttacksPerTurn;
+              c.subtype !== 'haikei' && !ready && !activateReady;
             const isSelected =
               selectedAttackerId === c.instanceId ||
-              selectedEffectTarget?.instanceId === c.instanceId;
+              selectedActivateId === c.instanceId ||
+              (selectedEffectTarget?.owner === viewer &&
+                selectedEffectTarget.instanceId === c.instanceId);
             const kakitasuReady =
               isKakitasuMode &&
               Boolean(liveRecipeEval?.ok) &&
@@ -1054,7 +1713,7 @@ export const SoloBoard: React.FC<BoardProps> = ({
                 key={c.instanceId}
                 className={`paint-canvas-unit ${
                   c.subtype === 'haikei' ? 'paint-canvas-unit--haikei' : ''
-                } ${ready && !isSelected ? 'paint-canvas-unit--ready' : ''} ${
+                } ${(ready || activateReady) && !isSelected ? 'paint-canvas-unit--ready' : ''} ${
                   isSelected ? 'paint-canvas-unit--selected' : ''
                 } ${kakitasuReady ? 'paint-canvas-unit--targetable' : ''} ${
                   exhausted ? 'paint-canvas-unit--attacked' : ''
@@ -1075,30 +1734,16 @@ export const SoloBoard: React.FC<BoardProps> = ({
                       : 'GUARD'}
                   </span>
                 )}
+                {renderUnitKeywordBadges(c, stats, true)}
                 {c.stickers.length > 0 && (
                   <div className="paint-unit-stickers">
-                    {c.stickers.map((sid) => (
-                      <StickerBadgeImg key={sid} stickerId={sid} />
+                    {c.stickers.map((sid, idx) => (
+                      <StickerBadgeImg
+                        key={`${sid}_${idx}`}
+                        stickerId={sid}
+                      />
                     ))}
                   </div>
-                )}
-                {c.attachedKakitasu.length > 0 && (
-                  <span
-                    style={{
-                      position: 'absolute',
-                      top: 2,
-                      left: 2,
-                      zIndex: 3,
-                      fontSize: 8.5,
-                      fontWeight: 900,
-                      padding: '1px 4px',
-                      borderRadius: 4,
-                      background: '#f97316',
-                      color: '#fff',
-                    }}
-                  >
-                    +{c.attachedKakitasu.length}
-                  </span>
                 )}
                 <div className="paint-card-frame">
                   <FallbackImg
@@ -1165,7 +1810,7 @@ export const SoloBoard: React.FC<BoardProps> = ({
                 <FallbackImg
                   candidates={resolveCardImageCandidates(
                     cardMap[myLastGarbageCard.cardId],
-                    180
+                    320
                   )}
                   alt="自分ゴミ箱"
                 />
@@ -1178,31 +1823,17 @@ export const SoloBoard: React.FC<BoardProps> = ({
               </div>
             </button>
 
-            <button
-              type="button"
+            {/* ライフ束（補充はターン開始時モーダルからのみ可能） */}
+            <div
               className={`paint-pile-slot ${
-                isMyTurn &&
-                !myState.hasChargedLifeThisTurn &&
-                myState.life.length > 0
-                  ? 'paint-pile-slot--clickable'
-                  : ''
-              } ${myLifeWasHit ? 'paint-pile-slot--hit' : ''}`}
-              disabled={
-                !isMyTurn ||
-                myState.hasChargedLifeThisTurn ||
-                myState.life.length === 0
-              }
-              onClick={() =>
-                dispatch((curr) => chargeLifeToPalette(curr, viewer))
-              }
+                myLifeWasHit ? 'paint-pile-slot--hit' : ''
+              }`}
             >
               {myState.life.length > 0 && (
                 <FallbackImg candidates={cardBackCandidates} alt="自分ライフ" />
               )}
               <div className="paint-pile-badge">
-                <span className="paint-pile-label">
-                  {myState.hasChargedLifeThisTurn ? 'LIFE' : '+LIFE'}
-                </span>
+                <span className="paint-pile-label">LIFE</span>
                 <span className="paint-pile-count paint-pile-count--life">
                   {myLifeCap}
                 </span>
@@ -1212,7 +1843,7 @@ export const SoloBoard: React.FC<BoardProps> = ({
                   -{activeActionFx.damage}
                 </span>
               )}
-            </button>
+            </div>
 
             <div className="paint-pile-slot">
               {myState.storage.length > 0 && (
@@ -1220,7 +1851,9 @@ export const SoloBoard: React.FC<BoardProps> = ({
               )}
               <div className="paint-pile-badge">
                 <span className="paint-pile-label">DECK</span>
-                <span className="paint-pile-count">{myState.storage.length}</span>
+                <span className="paint-pile-count">
+                  {myState.storage.length}
+                </span>
               </div>
             </div>
           </div>
@@ -1235,7 +1868,7 @@ export const SoloBoard: React.FC<BoardProps> = ({
           >
             {myState.palette.length === 0 ? (
               <span style={{ fontSize: 10, color: '#94a3b8', paddingLeft: 4 }}>
-                ← LIFEタップで絵具補充
+                パレット空（ターン開始時にライフから補充）
               </span>
             ) : (
               myState.palette.map((pt) =>
@@ -1253,7 +1886,9 @@ export const SoloBoard: React.FC<BoardProps> = ({
       {/* 7) 自分手札ファン */}
       <section
         className="paint-hand-fan"
-        style={{ '--hand-overlap': `${handOverlapPx}px` } as React.CSSProperties}
+        style={
+          { '--hand-overlap': `${handOverlapPx}px` } as React.CSSProperties
+        }
         aria-label="手札"
       >
         {myState.hand.map((c) => {
@@ -1271,13 +1906,14 @@ export const SoloBoard: React.FC<BoardProps> = ({
                   return;
                 }
                 setSelectedAttackerId(null);
+                setSelectedActivateId(null);
                 setSelectedHandId((prev) =>
                   prev === c.instanceId ? null : c.instanceId
                 );
               }}
             >
               <FallbackImg
-                candidates={resolveCardImageCandidates(def, 300)}
+                candidates={resolveCardImageCandidates(def, 320)}
                 alt={def?.name ?? c.cardId}
               />
             </div>
@@ -1317,7 +1953,7 @@ export const SoloBoard: React.FC<BoardProps> = ({
           disabled={!isMyTurn}
           onClick={async () => {
             clearSelections();
-            await dispatch((curr) => endTurn(curr, viewer));
+            await dispatch((curr) => endTurn(curr, viewer, cardMap));
           }}
         >
           ターン終了
@@ -1355,7 +1991,93 @@ export const SoloBoard: React.FC<BoardProps> = ({
         </svg>
       )}
 
-      {/* 勝敗オーバーレイ（ロビー・ホームへ戻るボタン完備） */}
+      {/* ターン開始時・絵具補充確認モーダル（ターン開始時のみ補充可能） */}
+      {showTurnStartChargeModal && (
+        <div className="paint-modal-backdrop">
+          <div
+            className="paint-modal-sheet"
+            style={{ display: 'grid', gap: 12 }}
+          >
+            <div className="paint-modal-header" style={{ marginBottom: 0 }}>
+              <div>
+                <div style={{ fontSize: 15, fontWeight: 900, color: '#fde047' }}>
+                  💧 ターン {state.turnNumber} 開始：絵具の補充
+                </div>
+                <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 2 }}>
+                  ライフの上から絵具1枚をパレットに表側で加えることができます（補充できるのはターン開始時のみです）。
+                </div>
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: 8,
+                padding: 10,
+                borderRadius: 10,
+                background: 'rgba(15, 23, 42, 0.85)',
+                border: '1px solid rgba(148, 163, 184, 0.22)',
+                fontSize: 12,
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 10, color: '#94a3b8' }}>現在の残りライフ</div>
+                <div style={{ fontWeight: 900, color: '#fde047', fontSize: 14 }}>
+                  {myState.life.length}枚（容量 {myLifeCap}）
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize: 10, color: '#94a3b8' }}>現在のパレット</div>
+                <div style={{ fontWeight: 900, color: '#7dd3fc', fontSize: 14 }}>
+                  {myState.palette.length}枚（表 {myState.palette.filter((p) => p.faceUp).length}枚）
+                </div>
+              </div>
+            </div>
+
+            {myState.life.length === 1 && (
+              <div
+                style={{
+                  padding: '8px 10px',
+                  borderRadius: 8,
+                  background: 'rgba(244, 63, 94, 0.2)',
+                  border: '1px solid rgba(251, 113, 133, 0.5)',
+                  color: '#fecdd3',
+                  fontSize: 11,
+                  fontWeight: 700,
+                }}
+              >
+                ⚠ ライフが残り1枚です！今補充するとライフが0になり敗北します。
+              </div>
+            )}
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: 8 }}>
+              <button
+                type="button"
+                className="paint-btn paint-btn--ghost"
+                style={{ padding: '12px 10px', fontSize: 12.5 }}
+                onClick={() =>
+                  dispatch((curr) => skipLifeChargeToPalette(curr, viewer))
+                }
+              >
+                補充しない
+              </button>
+              <button
+                type="button"
+                className="paint-btn paint-btn--gold"
+                style={{ padding: '12px 10px', fontSize: 13 }}
+                onClick={() =>
+                  dispatch((curr) => chargeLifeToPalette(curr, viewer))
+                }
+              >
+                💧 1枚補充する
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 勝敗オーバーレイ */}
       {state.winner && (
         <div className="paint-outcome-overlay">
           <div
@@ -1480,7 +2202,7 @@ export const SoloBoard: React.FC<BoardProps> = ({
                       }
                     >
                       <FallbackImg
-                        candidates={resolvePaintImageCandidates(pt, 240)}
+                        candidates={resolvePaintImageCandidates(pt, 320)}
                         alt={`${pt.color}${pt.baseCapacity}`}
                       />
                     </button>
@@ -1488,6 +2210,24 @@ export const SoloBoard: React.FC<BoardProps> = ({
                 })
               )}
             </div>
+
+            {sealCapSum >= 4 && (
+              <div
+                style={{
+                  marginBottom: 10,
+                  padding: '8px 10px',
+                  borderRadius: 8,
+                  background: 'rgba(245, 158, 11, 0.18)',
+                  border: '1px solid rgba(251, 191, 36, 0.55)',
+                  color: '#fde68a',
+                  fontSize: 11,
+                  fontWeight: 700,
+                  lineHeight: 1.45,
+                }}
+              >
+                ⚠ 容量合計が {sealCapSum} 選択されています。1回の封彩で生成されるトークン絵具は容量に関わらず1個のみです（余剰分は繰り越されません）。
+              </div>
+            )}
 
             <button
               type="button"
@@ -1502,8 +2242,42 @@ export const SoloBoard: React.FC<BoardProps> = ({
                 setGarbageModalOpen(false);
               }}
             >
-              選択容量 {sealCapSum} を封彩してトークン生成
+              選択容量 {sealCapSum} を封彩してトークン1個を生成
             </button>
+
+            {sealedGarbagePaints.length > 0 && (
+              <div style={{ marginBottom: 14 }}>
+                <div
+                  style={{ fontSize: 11, color: '#c084fc', marginBottom: 6 }}
+                >
+                  封彩済みの絵具（{sealedGarbagePaints.length}枚 / 合計容量{' '}
+                  {sealedGarbagePaints.reduce(
+                    (s, pt) => s + pt.baseCapacity,
+                    0
+                  )}
+                  ）
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {sealedGarbagePaints.map((pt) => (
+                    <div
+                      key={pt.instanceId}
+                      style={{
+                        width: 40,
+                        opacity: 0.72,
+                        filter: 'saturate(0.65)',
+                      }}
+                    >
+                      <div className="paint-card-frame">
+                        <FallbackImg
+                          candidates={resolvePaintImageCandidates(pt, 320)}
+                          alt={`封彩 ${pt.color}${pt.baseCapacity}`}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div style={{ fontSize: 11, color: '#94a3b8', marginBottom: 6 }}>
               ゴミ箱のカード ({myState.garbageCards.length}枚)
@@ -1521,7 +2295,7 @@ export const SoloBoard: React.FC<BoardProps> = ({
                   >
                     <div className="paint-card-frame">
                       <FallbackImg
-                        candidates={resolveCardImageCandidates(def, 200)}
+                        candidates={resolveCardImageCandidates(def, 320)}
                         alt={def?.name ?? gc.cardId}
                       />
                     </div>
@@ -1533,7 +2307,7 @@ export const SoloBoard: React.FC<BoardProps> = ({
         </div>
       )}
 
-      {/* カード拡大詳細モーダル（かきたしカード＆ステータス内訳表示付き） */}
+      {/* カード拡大詳細モーダル（起動効果・ふせん内訳・効果ふせん明記・かきたし一覧付き） */}
       {inspectTarget && (
         <div
           className="paint-modal-backdrop"
@@ -1551,35 +2325,24 @@ export const SoloBoard: React.FC<BoardProps> = ({
               if (!card) return null;
               const stats =
                 inspectTarget.kind === 'canvas'
-                  ? computeIllustrationStats(state, inspectTarget.illust, cardMap)
+                  ? computeIllustrationStats(
+                      state,
+                      inspectTarget.illust,
+                      cardMap
+                    )
                   : null;
-
-              const noteBreakdown =
+              const canActivateFromInspect =
+                inspectTarget.kind === 'canvas' &&
+                inspectTarget.owner === viewer &&
+                canActivateEffect(inspectTarget.illust);
+              const attachedEffects =
                 inspectTarget.kind === 'canvas'
-                  ? {
-                      baseAtk: inspectTarget.illust.notes
-                        .filter((n) => n.kind === 'atk' && n.source === 'base')
-                        .reduce((s, n) => s + n.value, 0),
-                      kakiAtk: inspectTarget.illust.notes
-                        .filter(
-                          (n) => n.kind === 'atk' && n.source === 'kakitasu'
-                        )
-                        .reduce((s, n) => s + n.value, 0),
-                      addAtk: inspectTarget.illust.notes
-                        .filter((n) => n.kind === 'atk' && n.source === 'added')
-                        .reduce((s, n) => s + n.value, 0),
-                      baseDef: inspectTarget.illust.notes
-                        .filter((n) => n.kind === 'def' && n.source === 'base')
-                        .reduce((s, n) => s + n.value, 0),
-                      kakiDef: inspectTarget.illust.notes
-                        .filter(
-                          (n) => n.kind === 'def' && n.source === 'kakitasu'
-                        )
-                        .reduce((s, n) => s + n.value, 0),
-                      addDef: inspectTarget.illust.notes
-                        .filter((n) => n.kind === 'def' && n.source === 'added')
-                        .reduce((s, n) => s + n.value, 0),
-                    }
+                  ? getAttachedEffectNotes(inspectTarget.illust)
+                  : [];
+              const noteChips =
+                inspectTarget.kind === 'canvas' &&
+                inspectTarget.illust.subtype !== 'haikei'
+                  ? buildNoteChips(inspectTarget.illust, inspectTarget.owner)
                   : null;
 
               return (
@@ -1594,6 +2357,20 @@ export const SoloBoard: React.FC<BoardProps> = ({
                       閉じる
                     </button>
                   </div>
+
+                  {canActivateFromInspect &&
+                    inspectTarget.kind === 'canvas' && (
+                      <button
+                        type="button"
+                        className="paint-btn paint-btn--gold"
+                        style={{ width: '100%', marginBottom: 12, padding: 10 }}
+                        onClick={() =>
+                          handleTriggerActivatedEffect(inspectTarget.illust)
+                        }
+                      >
+                        ⚡ このイラストの起動効果を発動する
+                      </button>
+                    )}
 
                   <div
                     style={{
@@ -1617,64 +2394,256 @@ export const SoloBoard: React.FC<BoardProps> = ({
                         fontSize: 12,
                       }}
                     >
-                      <span className="paint-badge paint-badge--turn">
-                        {card.category}
-                        {card.subtype ? ` / ${card.subtype}` : ''}
-                      </span>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                      <div
+                        style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}
+                      >
+                        <span className="paint-badge paint-badge--turn">
+                          {card.category}
+                          {card.subtype ? ` / ${card.subtype}` : ''}
+                        </span>
+                        {inspectTarget.kind === 'canvas' &&
+                          inspectTarget.illust.effectNegated && (
+                            <span className="paint-badge paint-badge--offline">
+                              効果ふせん剥がし済
+                            </span>
+                          )}
+                      </div>
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 5,
+                        }}
+                      >
                         <span style={{ color: '#94a3b8', fontSize: 11 }}>
                           レシピ:
                         </span>
                         <RecipePips recipe={card.recipe} />
                       </div>
                       {stats && inspectTarget.kind === 'canvas' && (
-                        <>
-                          <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-                            <span className="dcg-stat-orb dcg-stat-orb--atk">
-                              ⚔{stats.atk}
-                            </span>
-                            <span className="dcg-stat-orb dcg-stat-orb--def">
-                              🛡{stats.def}
-                            </span>
-                            <span className="dcg-stat-orb dcg-stat-orb--life">
-                              ♥{stats.lifeCapacity}
-                            </span>
-                          </div>
-                          {noteBreakdown && (
-                            <div
-                              style={{
-                                fontSize: 10,
-                                color: '#cbd5e1',
-                                lineHeight: 1.45,
-                              }}
-                            >
-                              <div>
-                                攻撃内訳: 基礎{noteBreakdown.baseAtk} + かきたし
-                                {noteBreakdown.kakiAtk} + ふせん
-                                {noteBreakdown.addAtk}
-                              </div>
-                              <div>
-                                防御内訳: 基礎{noteBreakdown.baseDef} + かきたし
-                                {noteBreakdown.kakiDef} + ふせん
-                                {noteBreakdown.addDef}
-                              </div>
-                            </div>
-                          )}
-                        </>
+                        <div
+                          style={{
+                            display: 'flex',
+                            gap: 5,
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          <span className="dcg-stat-orb dcg-stat-orb--atk">
+                            ⚔{stats.atk}
+                          </span>
+                          <span className="dcg-stat-orb dcg-stat-orb--def">
+                            🛡{stats.def}
+                          </span>
+                          <span className="dcg-stat-orb dcg-stat-orb--life">
+                            ♥{stats.lifeCapacity}
+                          </span>
+                        </div>
                       )}
                       <div style={{ fontSize: 11, color: '#94a3b8' }}>
                         タグ: {card.tags.join(' / ') || 'なし'}
                       </div>
                       {inspectTarget.kind === 'canvas' &&
                         inspectTarget.illust.stickers.length > 0 && (
-                          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                            {inspectTarget.illust.stickers.map((sid) => (
-                              <StickerBadgeImg key={sid} stickerId={sid} />
+                          <div
+                            style={{
+                              display: 'flex',
+                              gap: 4,
+                              flexWrap: 'wrap',
+                            }}
+                          >
+                            {inspectTarget.illust.stickers.map((sid, idx) => (
+                              <StickerBadgeImg
+                                key={`${sid}_${idx}`}
+                                stickerId={sid}
+                              />
                             ))}
                           </div>
                         )}
                     </div>
                   </div>
+
+                  {/* 貼られているふせんの内訳（1枚ずつ表示） */}
+                  {noteChips && stats && (
+                    <div
+                      style={{
+                        marginBottom: 12,
+                        padding: 10,
+                        borderRadius: 10,
+                        background: 'rgba(15, 23, 42, 0.85)',
+                        border: '1px solid rgba(148, 163, 184, 0.24)',
+                        display: 'grid',
+                        gap: 8,
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 800,
+                          color: '#e2e8f0',
+                        }}
+                      >
+                        📝 貼られているふせんの内訳
+                      </div>
+                      <div style={{ display: 'grid', gap: 4 }}>
+                        <div style={{ fontSize: 10.5, color: '#fca5a5', fontWeight: 800 }}>
+                          攻撃ふせん（合計 {stats.atk}）
+                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                          {noteChips.atkChips.length === 0 ? (
+                            <span style={{ fontSize: 10.5, color: '#64748b' }}>
+                              なし
+                            </span>
+                          ) : (
+                            noteChips.atkChips.map((chip) => (
+                              <span
+                                key={chip.key}
+                                style={{
+                                  fontSize: 10.5,
+                                  fontWeight: 800,
+                                  padding: '3px 7px',
+                                  borderRadius: 6,
+                                  background: chip.isNegative
+                                    ? 'rgba(100, 116, 139, 0.35)'
+                                    : 'rgba(239, 68, 68, 0.22)',
+                                  border: `1px solid ${
+                                    chip.isNegative
+                                      ? 'rgba(148, 163, 184, 0.45)'
+                                      : 'rgba(248, 113, 113, 0.5)'
+                                  }`,
+                                  color: '#fecaca',
+                                }}
+                              >
+                                {chip.label}:{' '}
+                                {chip.modifiedBy ? (
+                                  <>
+                                    <span
+                                      style={{
+                                        textDecoration: 'line-through',
+                                        opacity: 0.7,
+                                      }}
+                                    >
+                                      {chip.rawValue}
+                                    </span>
+                                    {' → '}
+                                    <strong style={{ color: '#fde047' }}>
+                                      {chip.effectiveValue}
+                                    </strong>
+                                    ({chip.modifiedBy})
+                                  </>
+                                ) : (
+                                  <strong>
+                                    {chip.rawValue > 0 && chip.label !== '基礎'
+                                      ? `+${chip.rawValue}`
+                                      : chip.rawValue}
+                                  </strong>
+                                )}
+                              </span>
+                            ))
+                          )}
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'grid', gap: 4 }}>
+                        <div style={{ fontSize: 10.5, color: '#93c5fd', fontWeight: 800 }}>
+                          防御ふせん（合計 {stats.def}）
+                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                          {noteChips.defChips.length === 0 ? (
+                            <span style={{ fontSize: 10.5, color: '#64748b' }}>
+                              なし
+                            </span>
+                          ) : (
+                            noteChips.defChips.map((chip) => (
+                              <span
+                                key={chip.key}
+                                style={{
+                                  fontSize: 10.5,
+                                  fontWeight: 800,
+                                  padding: '3px 7px',
+                                  borderRadius: 6,
+                                  background: chip.isNegative
+                                    ? 'rgba(100, 116, 139, 0.35)'
+                                    : 'rgba(59, 130, 246, 0.22)',
+                                  border: `1px solid ${
+                                    chip.isNegative
+                                      ? 'rgba(148, 163, 184, 0.45)'
+                                      : 'rgba(96, 165, 250, 0.5)'
+                                  }`,
+                                  color: '#bfdbfe',
+                                }}
+                              >
+                                {chip.label}:{' '}
+                                {chip.modifiedBy ? (
+                                  <>
+                                    <span
+                                      style={{
+                                        textDecoration: 'line-through',
+                                        opacity: 0.7,
+                                      }}
+                                    >
+                                      {chip.rawValue}
+                                    </span>
+                                    {' → '}
+                                    <strong style={{ color: '#fde047' }}>
+                                      {chip.effectiveValue}
+                                    </strong>
+                                    ({chip.modifiedBy})
+                                  </>
+                                ) : (
+                                  <strong>
+                                    {chip.rawValue > 0 && chip.label !== '基礎'
+                                      ? `+${chip.rawValue}`
+                                      : chip.rawValue}
+                                  </strong>
+                                )}
+                              </span>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 追加で貼られている効果ふせんの明記（威圧・捨て身の突撃 等） */}
+                  {inspectTarget.kind === 'canvas' &&
+                    attachedEffects.length > 0 && (
+                      <div style={{ marginBottom: 12, display: 'grid', gap: 6 }}>
+                        <div
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 800,
+                            color: '#fdba74',
+                          }}
+                        >
+                          📌 追加で貼られている効果ふせん（
+                          {attachedEffects.length}枚）
+                        </div>
+                        {attachedEffects.map((ef) => (
+                          <div
+                            key={ef.id}
+                            style={{
+                              padding: '8px 10px',
+                              borderRadius: 9,
+                              background: 'rgba(234, 88, 12, 0.18)',
+                              border: '1px solid rgba(251, 146, 60, 0.55)',
+                              fontSize: 11.5,
+                              lineHeight: 1.45,
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontWeight: 900,
+                                color: '#fed7aa',
+                                marginBottom: 2,
+                              }}
+                            >
+                              【{ef.title}】
+                            </div>
+                            <div style={{ color: '#f8fafc' }}>{ef.text}</div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
 
                   {/* かきたしされたイラスト一覧表示 */}
                   {inspectTarget.kind === 'canvas' &&
@@ -1695,9 +2664,11 @@ export const SoloBoard: React.FC<BoardProps> = ({
                           {inspectTarget.illust.attachedKakitasu.map((kaki) => {
                             const kDef = cardMap[kaki.cardId];
                             const kAtk =
-                              kDef?.baseAtkNotes.reduce((a, b) => a + b, 0) ?? 0;
+                              kDef?.baseAtkNotes.reduce((a, b) => a + b, 0) ??
+                              0;
                             const kDefVal =
-                              kDef?.baseDefNotes.reduce((a, b) => a + b, 0) ?? 0;
+                              kDef?.baseDefNotes.reduce((a, b) => a + b, 0) ??
+                              0;
                             return (
                               <div
                                 key={kaki.instanceId}
@@ -1716,12 +2687,18 @@ export const SoloBoard: React.FC<BoardProps> = ({
                                   <FallbackImg
                                     candidates={resolveCardImageCandidates(
                                       kDef,
-                                      240
+                                      320
                                     )}
                                     alt={kDef?.name ?? kaki.cardId}
                                   />
                                 </div>
-                                <div style={{ fontSize: 11, display: 'grid', gap: 3 }}>
+                                <div
+                                  style={{
+                                    fontSize: 11,
+                                    display: 'grid',
+                                    gap: 3,
+                                  }}
+                                >
                                   <div
                                     style={{
                                       display: 'flex',
@@ -1738,7 +2715,12 @@ export const SoloBoard: React.FC<BoardProps> = ({
                                     </span>
                                   </div>
                                   {kDef?.effectText && (
-                                    <div style={{ color: '#cbd5e1', fontSize: 10.5 }}>
+                                    <div
+                                      style={{
+                                        color: '#cbd5e1',
+                                        fontSize: 10.5,
+                                      }}
+                                    >
                                       {kDef.effectText}
                                     </div>
                                   )}
@@ -1752,15 +2734,26 @@ export const SoloBoard: React.FC<BoardProps> = ({
 
                   {inspectTarget.kind === 'canvas' && (
                     <div style={{ marginBottom: 10 }}>
-                      <div style={{ fontSize: 11, color: '#94a3b8', marginBottom: 5 }}>
+                      <div
+                        style={{
+                          fontSize: 11,
+                          color: '#94a3b8',
+                          marginBottom: 5,
+                        }}
+                      >
                         重ねられた絵具（ライフ合計 {stats?.lifeCapacity ?? 0}）
                       </div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                      <div
+                        style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}
+                      >
                         {inspectTarget.illust.attachedPaints.map((pt) => (
                           <div key={pt.instanceId} style={{ width: 40 }}>
                             <div className="paint-card-frame">
                               <FallbackImg
-                                candidates={resolvePaintImageCandidates(pt, 220)}
+                                candidates={resolvePaintImageCandidates(
+                                  pt,
+                                  320
+                                )}
                                 alt={`${pt.color}${pt.baseCapacity}`}
                               />
                             </div>
@@ -1779,9 +2772,17 @@ export const SoloBoard: React.FC<BoardProps> = ({
                       fontSize: 12.5,
                       lineHeight: 1.55,
                       whiteSpace: 'pre-wrap',
+                      opacity:
+                        inspectTarget.kind === 'canvas' &&
+                        inspectTarget.illust.effectNegated
+                          ? 0.55
+                          : 1,
                     }}
                   >
-                    {card.effectText || '効果テキストなし'}
+                    {inspectTarget.kind === 'canvas' &&
+                    inspectTarget.illust.effectNegated
+                      ? `（元の効果ふせんは剥がされています）\n${card.effectText || '効果テキストなし'}`
+                      : card.effectText || '効果テキストなし'}
                   </div>
                 </>
               );
@@ -1821,7 +2822,9 @@ export const SoloBoard: React.FC<BoardProps> = ({
                     borderLeft: '3px solid #38bdf8',
                   }}
                 >
-                  <strong style={{ color: '#7dd3fc' }}>[T{entry.turnNumber}]</strong>{' '}
+                  <strong style={{ color: '#7dd3fc' }}>
+                    [T{entry.turnNumber}]
+                  </strong>{' '}
                   {entry.message}
                 </div>
               ))}
@@ -1829,6 +2832,25 @@ export const SoloBoard: React.FC<BoardProps> = ({
           </div>
         </div>
       )}
+
+      {/* カード効果対象選択モーダル（事前選択＋誘発プロンプト共通） */}
+      <EffectSelectionModal
+        request={activePromptActor ? null : effectModalReq}
+        pendingPrompt={activePromptActor ? state.pendingPrompt : null}
+        state={state}
+        actor={activePromptActor ?? viewer}
+        cardMap={cardMap}
+        onConfirm={
+          activePromptActor
+            ? handleConfirmPendingPrompt
+            : handleConfirmEffectModal
+        }
+        onCancel={
+          activePromptActor
+            ? handleCancelPendingPrompt
+            : () => setEffectModalReq(null)
+        }
+      />
 
       <ManualAssistModal
         open={manualOpen}

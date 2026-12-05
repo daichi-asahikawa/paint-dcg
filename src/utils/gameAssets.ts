@@ -7,7 +7,7 @@ import type {
 } from '../types/paint';
 
 /**
- * 盤面・カード裏面アセット（最新Google Drive URL基準）
+ * 盤面・カード裏面アセット（Google Drive ID）
  */
 export const BOARD_ASSET_IDS = {
   fieldBackground: '1QlyCMv7qRGvyISaPi9FIILTRHgaObbPV',
@@ -67,6 +67,25 @@ export const STICKER_ASSET_IDS: Record<string, string> = {
   たましい: '12i6Uzu7flma2haFV2pTRUmcAu5KNL6h0',
 };
 
+/** 読み込み成功したURLを記憶し、次回以降最優先で返すキャッシュ */
+const urlToVariantKey = new Map<string, string>();
+const preferredUrlByVariantKey = new Map<string, string>();
+
+export function markImageUrlLoaded(url: string): void {
+  if (!url || url.startsWith('data:')) return;
+  const variantKey = urlToVariantKey.get(url);
+  if (variantKey) {
+    preferredUrlByVariantKey.set(variantKey, url);
+  }
+}
+
+/** ブラウザキャッシュ効率を高めるため幅を3段階に統一 */
+function normalizeBucketWidth(width: number): number {
+  if (width <= 400) return 320;
+  if (width <= 800) return 600;
+  return 1200;
+}
+
 export function extractDriveFileId(input?: string | null): string | null {
   if (!input) return null;
   const trimmed = input.trim();
@@ -97,11 +116,26 @@ export function extractDriveFileId(input?: string | null): string | null {
 }
 
 export function getDriveImageUrls(fileId: string, width = 600): string[] {
-  const safeWidth = Math.max(120, Math.min(2000, Math.round(width)));
-  return [
-    `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w${safeWidth}`,
-    `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=w${safeWidth}`,
+  const safeWidth = normalizeBucketWidth(width);
+  const encId = encodeURIComponent(fileId);
+  const variantKey = `${fileId}_${safeWidth}`;
+
+  // リダイレクトが無く安定しやすい lh3 を先頭、thumbnail を第2候補にする
+  const urls = [
+    `https://lh3.googleusercontent.com/d/${encId}=w${safeWidth}`,
+    `https://drive.google.com/thumbnail?id=${encId}&sz=w${safeWidth}`,
+    `https://drive.google.com/uc?export=view&id=${encId}`,
   ];
+
+  for (const u of urls) {
+    urlToVariantKey.set(u, variantKey);
+  }
+
+  const cached = preferredUrlByVariantKey.get(variantKey);
+  if (cached && urls.includes(cached)) {
+    return [cached, ...urls.filter((u) => u !== cached)];
+  }
+  return urls;
 }
 
 function escapeXml(text: string): string {
@@ -113,7 +147,7 @@ function escapeXml(text: string): string {
     .replace(/'/g, '&apos;');
 }
 
-/** 595x842 比率のフォールバックSVG */
+/** 595x842 比率の汎用カードフォールバックSVG */
 export function buildCardPlaceholderDataUri(
   title: string,
   subtitle = 'PAINT'
@@ -133,6 +167,55 @@ export function buildCardPlaceholderDataUri(
   ].join('');
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
+
+const FALLBACK_PAINT_STYLE: Record<
+  PaintColorOrToken,
+  { bg: string; fg: string; border: string; label: string }
+> = {
+  white: { bg: '#F8FAFC', fg: '#0F172A', border: '#94A3B8', label: '白' },
+  red: { bg: '#DC2626', fg: '#FFFFFF', border: '#991B1B', label: '赤' },
+  yellow: { bg: '#FACC15', fg: '#1E293B', border: '#CA8A04', label: '黄' },
+  green: { bg: '#16A34A', fg: '#FFFFFF', border: '#166534', label: '緑' },
+  cyan: { bg: '#06B6D4', fg: '#0F172A', border: '#0E7490', label: '水' },
+  blue: { bg: '#2563EB', fg: '#FFFFFF', border: '#1E40AF', label: '青' },
+  magenta: { bg: '#C026D3', fg: '#FFFFFF', border: '#86198F', label: '紫' },
+  dark: { bg: '#1E293B', fg: '#F8FAFC', border: '#64748B', label: '黒' },
+  token: { bg: '#E2E8F0', fg: '#334155', border: '#64748B', label: 'T' },
+};
+
+/** 絵具カード専用フォールバックSVG（色と容量が一目で判別可能） */
+function buildPaintFallbackDataUri(
+  color: PaintColorOrToken,
+  capacity: number
+): string {
+  const st = FALLBACK_PAINT_STYLE[color] ?? FALLBACK_PAINT_STYLE.white;
+  const svg = [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 595 842">',
+    `<rect width="595" height="842" rx="36" fill="#FFFFFF" stroke="#0F172A" stroke-width="24"/>`,
+    `<circle cx="297" cy="421" r="195" fill="${st.bg}" stroke="${st.border}" stroke-width="18"/>`,
+    `<text x="297" y="455" text-anchor="middle" font-size="160" font-family="sans-serif" font-weight="900" fill="${st.fg}">${escapeXml(st.label)}</text>`,
+    `<circle cx="110" cy="115" r="58" fill="${st.bg}" stroke="${st.border}" stroke-width="10"/>`,
+    `<text x="110" y="138" text-anchor="middle" font-size="68" font-family="sans-serif" font-weight="900" fill="${st.fg}">${capacity}</text>`,
+    `<circle cx="485" cy="727" r="58" fill="${st.bg}" stroke="${st.border}" stroke-width="10"/>`,
+    `<text x="485" y="750" text-anchor="middle" font-size="68" font-family="sans-serif" font-weight="900" fill="${st.fg}">${capacity}</text>`,
+    '</svg>',
+  ].join('');
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+/** カード裏面専用フォールバックSVG */
+function buildCardBackFallbackDataUri(): string {
+  const svg = [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 595 842">',
+    '<rect width="595" height="842" rx="34" fill="#1E293B" stroke="#94A3B8" stroke-width="20"/>',
+    '<rect x="44" y="44" width="507" height="754" rx="22" fill="#0F172A" stroke="#38BDF8" stroke-width="8"/>',
+    '<text x="297" y="445" text-anchor="middle" font-size="112" font-family="sans-serif" font-weight="900" letter-spacing="10" fill="#F8FAFC">PAINT</text>',
+    '</svg>',
+  ].join('');
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+const CARD_BACK_FALLBACK_URI = buildCardBackFallbackDataUri();
 
 export function resolveCardImageCandidates(
   card?: Pick<CardDefinition, 'name' | 'category' | 'imageUrl' | 'driveFileId'>,
@@ -163,7 +246,7 @@ export function resolvePaintImageCandidates(
   paint:
     | Pick<PaintMaster, 'id' | 'color' | 'baseCapacity' | 'name'>
     | Pick<PaintInstance, 'paintId' | 'color' | 'baseCapacity' | 'isToken'>,
-  width = 400
+  width = 320
 ): string[] {
   const isToken =
     ('isToken' in paint && paint.isToken) || paint.color === 'token';
@@ -182,9 +265,9 @@ export function resolvePaintImageCandidates(
     candidates.push(...getDriveImageUrls(driveId, width));
   }
   candidates.push(
-    buildCardPlaceholderDataUri(
-      isToken ? 'トークン' : `${paint.color} ${paint.baseCapacity}`,
-      'PAINT'
+    buildPaintFallbackDataUri(
+      isToken ? 'token' : paint.color,
+      paint.baseCapacity
     )
   );
   return candidates;
@@ -192,7 +275,7 @@ export function resolvePaintImageCandidates(
 
 export function resolveStickerImageCandidates(
   sticker: StickerId | string,
-  width = 240
+  width = 320
 ): string[] {
   const clean = sticker.replace(/\.png$/i, '').trim();
   const driveId = STICKER_ASSET_IDS[clean];
@@ -204,8 +287,17 @@ export function resolveBoardAssetCandidates(
   width = 1200
 ): string[] {
   const val = BOARD_ASSET_IDS[key];
-  if (!val) return [];
-  const driveId = extractDriveFileId(val);
-  if (driveId) return getDriveImageUrls(driveId, width);
-  return [val];
+  const candidates: string[] = [];
+  if (val) {
+    const driveId = extractDriveFileId(val);
+    if (driveId) {
+      candidates.push(...getDriveImageUrls(driveId, width));
+    } else {
+      candidates.push(val);
+    }
+  }
+  if (key === 'cardBackDeck' || key === 'cardBackLife') {
+    candidates.push(CARD_BACK_FALLBACK_URI);
+  }
+  return candidates;
 }

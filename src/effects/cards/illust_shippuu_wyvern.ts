@@ -10,17 +10,37 @@ const effect: CardEffectDefinition = {
   triggers: {
     onDiscard: (ctx) => {
       if (!ctx.sourceCardInstanceId) return { ok: true, state: ctx.state };
-      const res = ctx.helpers.quickDrawWithCyanPaint(
-        ctx.state,
-        ctx.actor,
-        'garbageCards',
-        ctx.sourceCardInstanceId
+      const p = ctx.state.players[ctx.actor];
+      const inGarbage = p.garbageCards.some(
+        (c) => c.instanceId === ctx.sourceCardInstanceId
       );
-      if (!res.drawn) return { ok: true, state: ctx.state };
-      const next = ctx.helpers.appendLog(
-        res.state,
+      if (!inGarbage) return { ok: true, state: ctx.state };
+
+      const hasCyanPaint = p.palette.some(
+        (pt) =>
+          pt.faceUp && !pt.isToken && (pt.color === 'cyan' || pt.color === 'dark')
+      );
+      if (!hasCyanPaint) return { ok: true, state: ctx.state };
+
+      let next = ctx.helpers.enqueuePrompt(ctx.state, {
+        playerId: ctx.actor,
+        sourceCardId: CARD_IDS.SHIPPUU_WYVERN,
+        kind: 'select_palette_paints',
+        message:
+          '「疾風のワイバーン」が手札から捨てられました！水色（または黒）の絵具を1枚以上含めて選択するとレシピ無視で描けます（出さないことも可能）。',
+        minCount: 1,
+        maxCount: 99,
+        payload: {
+          action: 'quick_draw_cyan',
+          fromZone: 'garbageCards',
+          cardInstanceId: ctx.sourceCardInstanceId,
+          optional: true,
+        },
+      });
+      next = ctx.helpers.appendLog(
+        next,
         ctx.actor,
-        '「疾風のワイバーン」の効果発動！水色絵具を用いてレシピ無視でキャンバスに描かれた！'
+        '「疾風のワイバーン」の効果誘発！キャンバスに描くか選択できます。'
       );
       return { ok: true, state: next };
     },

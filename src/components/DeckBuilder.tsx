@@ -430,85 +430,62 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
         </div>
       </div>
 
-      {/* 3) 上段：構築中スロット（595x842完全表示・タップで詳細モーダル） */}
+      {/* 3) 上段：構築中スロット（自動整列＋最大25/45スロット対応） */}
       <section className="db-slots-panel">
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            fontSize: 10,
-            color: '#94a3b8',
-          }}
-        >
-          <span>
-            {toastMsg
-              ? `🔔 ${toastMsg}`
-              : validation.errors[0]
-                ? `⚠ ${validation.errors[0]}`
-                : '構築OK！スロットタップで詳細・削除'}
-          </span>
-          <button
-            type="button"
-            className="paint-btn paint-btn--ghost"
-            style={{ padding: '2px 7px', fontSize: 9.5 }}
-            onClick={() =>
-              editMode === 'main' ? setCardIds([]) : setPaintIds([])
-            }
-          >
-            全消去
-          </button>
-        </div>
-
-        <div className="db-slot-grid">
-          {editMode === 'main'
-            ? mainSlots.map((cid, idx) => {
-                const c = cid ? cardMap[cid] : undefined;
-                return (
-                  <div
-                    key={`ms_${idx}`}
-                    className={`db-slot-cell ${c ? 'db-slot-cell--filled' : ''}`}
-                    onClick={() =>
-                      c && setInspectModal({ kind: 'card', card: c })
+        {(() => {
+          const statusLabel = toastMsg
+            ? `🔔 ${toastMsg}`
+            : validation.errors[0]
+              ? `⚠ ${validation.errors[0]}`
+              : '構築OK！スロットタップで詳細・削除';
+          return (
+            <div className="db-status-bar">
+              <span className="db-status-text" title={statusLabel}>
+                {statusLabel}
+              </span>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  flexShrink: 0,
+                }}
+              >
+                {editMode === 'main' && (
+                  <select
+                    aria-label="デッキ内自動ソート順"
+                    className="paint-select"
+                    style={{
+                      width: 'auto',
+                      padding: '2px 5px',
+                      fontSize: 9.5,
+                      borderRadius: 7,
+                    }}
+                    value={deckSortMode}
+                    onChange={(e) =>
+                      setDeckSortMode(e.target.value as DeckSortMode)
                     }
                   >
-                    {c ? (
-                      <CardArtwork595
-                        candidates={resolveCardImageCandidates(c, 220)}
-                        alt={c.name}
-                      />
-                    ) : (
-                      <span style={{ fontSize: 9, color: '#475569' }}>
-                        {idx + 1}
-                      </span>
-                    )}
-                  </div>
-                );
-              })
-            : lifeSlots.map((pid, idx) => {
-                const pm = pid ? paintMap[pid] : undefined;
-                return (
-                  <div
-                    key={`ls_${idx}`}
-                    className={`db-slot-cell ${pm ? 'db-slot-cell--filled' : ''}`}
-                    onClick={() =>
-                      pm && setInspectModal({ kind: 'paint', paint: pm })
-                    }
-                  >
-                    {pm ? (
-                      <CardArtwork595
-                        candidates={resolvePaintImageCandidates(pm, 220)}
-                        alt={pm.name}
-                      />
-                    ) : (
-                      <span style={{ fontSize: 9, color: '#475569' }}>
-                        {idx + 1}
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-        </div>
+                    <option value="category">⇅ 種別順</option>
+                    <option value="costAsc">⇅ コスト低</option>
+                    <option value="costDesc">⇅ コスト高</option>
+                    <option value="color">⇅ 色順</option>
+                  </select>
+                )}
+                <button
+                  type="button"
+                  className="paint-btn paint-btn--ghost"
+                  style={{ padding: '2px 7px', fontSize: 9.5 }}
+                  onClick={() =>
+                    editMode === 'main' ? setCardIds([]) : setPaintIds([])
+                  }
+                >
+                  全消去
+                </button>
+              </div>
+            </div>
+          );
+        })()}
       </section>
 
       {/* 4) 下段：カード／絵具プール（開閉式検索＆複数色ANDフィルタ） */}

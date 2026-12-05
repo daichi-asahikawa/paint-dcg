@@ -92,6 +92,9 @@ function hydratePlayer(raw?: Partial<PlayerState> | null): PlayerState {
     garbageCards: normalizeRtdbArray(p.garbageCards),
     garbagePaints: normalizeRtdbArray(p.garbagePaints),
     hasChargedLifeThisTurn: Boolean(p.hasChargedLifeThisTurn),
+    lifeChargeStepDone: Boolean(
+      p.lifeChargeStepDone ?? p.hasChargedLifeThisTurn
+    ),
     hasUsedItemThisTurn: Boolean(p.hasUsedItemThisTurn),
   };
 }
@@ -112,6 +115,7 @@ export function hydrateGameState(raw: unknown): GameState {
       p2: hydratePlayer(obj.players?.p2),
     },
     pendingPrompt: obj.pendingPrompt ?? null,
+    promptQueue: normalizeRtdbArray(obj.promptQueue),
     activeModifiers: normalizeRtdbArray(obj.activeModifiers),
     lastAction: obj.lastAction ?? null,
     log: normalizeRtdbArray(obj.log),

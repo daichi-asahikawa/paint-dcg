@@ -17,17 +17,34 @@ const effect: CardEffectDefinition = {
         return { ok: true, state: ctx.state };
       }
       let next = ctx.helpers.drawCards(ctx.state, ctx.actor, 1);
-      if (!next.winner && next.players[ctx.actor].hand.length > 0) {
-        const disc = ctx.helpers.discardHandCards(next, ctx.actor, 1, {
-          preferredInstanceIds: ctx.selectedIds,
-        });
-        next = disc.state;
-      }
       next = ctx.helpers.appendLog(
         next,
         ctx.actor,
-        '「コダイトンボ」の効果で山札から1枚引き、手札1枚をゴミ箱へ捨てた。'
+        '「コダイトンボ」の効果で山札から1枚引いた。'
       );
+      if (!next.winner && next.players[ctx.actor].hand.length > 0) {
+        if (ctx.selectedIds && ctx.selectedIds.length > 0) {
+          const disc = ctx.helpers.discardHandCards(next, ctx.actor, 1, {
+            preferredInstanceIds: ctx.selectedIds,
+          });
+          next = ctx.helpers.appendLog(
+            disc.state,
+            ctx.actor,
+            '「コダイトンボ」の効果で手札1枚をゴミ箱へ捨てた。'
+          );
+        } else {
+          next = ctx.helpers.enqueuePrompt(next, {
+            playerId: ctx.actor,
+            sourceCardId: CARD_IDS.KODAI_TONBO,
+            kind: 'select_hand_card',
+            message:
+              '「コダイトンボ」の効果：ゴミ箱に捨てる手札を1枚選択してください。',
+            minCount: 1,
+            maxCount: 1,
+            payload: { action: 'discard_hand' },
+          });
+        }
+      }
       return { ok: true, state: next };
     },
   },

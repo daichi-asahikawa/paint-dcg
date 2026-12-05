@@ -295,6 +295,7 @@ export interface PlayerState {
   garbageCards: CardInstance[];
   garbagePaints: PaintInstance[];
   hasChargedLifeThisTurn: boolean;
+  lifeChargeStepDone?: boolean;
   hasUsedItemThisTurn: boolean;
 }
 
@@ -311,6 +312,7 @@ export interface GameState {
   winReason: WinReason | null;
   players: Record<PlayerId, PlayerState>;
   pendingPrompt: PendingPrompt | null;
+  promptQueue?: PendingPrompt[];
   activeModifiers: ActiveModifier[];
   lastAction?: GameActionEvent | null;
   log: BattleLogEntry[];
@@ -535,6 +537,10 @@ export interface EffectEngineHelpers {
     state: GameState,
     actor: PlayerId | 'system',
     message: string
+  ) => GameState;
+  enqueuePrompt: (
+    state: GameState,
+    prompt: Omit<PendingPrompt, 'id'>
   ) => GameState;
 }
 

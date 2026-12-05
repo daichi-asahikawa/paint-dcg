@@ -18,6 +18,7 @@ import type {
   GameFormat,
   GameState,
   PaintInstance,
+  PendingPrompt,
   PlayerId,
   PlayerState,
   Recipe,
@@ -107,6 +108,297 @@ function appendLogImmutable(
   };
   const nextLog = [...state.log, entry].slice(-ENGINE_CONFIG.maxLogEntries);
   return { ...state, log: nextLog };
+}
+
+function enqueuePendingPromptImmutable(
+  state: GameState,
+  prompt: Omit<PendingPrompt, 'id'>
+): GameState {
+  const fullPrompt: PendingPrompt = {
+    ...prompt,
+    id: nextUid('prm'),
+  };
+  if (!state.pendingPrompt) {
+    return {
+      ...state,
+      pendingPrompt: fullPrompt,
+    };
+  }
+  return {
+    ...state,
+    promptQueue: [...(state.promptQueue ?? []), fullPrompt],
+  };
+}
+
+function advancePendingPromptImmutable(state: GameState): GameState {
+  const queue = [...(state.promptQueue ?? [])];
+  const nextPrompt = queue.shift() ?? null;
+  return {
+    ...state,
+    pendingPrompt: nextPrompt,
+    promptQueue: queue,
+  };
+}
+
+/**
+ * 誘発効果の選択プロンプト（オーバーフロー・水色の力・コダイトンボ・ビックリコウモリ・疾風のワイバーン・再生の大樹）を解決する
+ */
+export function resolvePendingPrompt(
+  state: GameState,
+  params: {
+    playerId: PlayerId;
+    cancelled?: boolean;
+    selectedIds?: string[];
+    cardMap: Record<string, CardDefinition>;
+  }
+): EngineActionResult {
+  const prompt = state.pendingPrompt;
+  if (!prompt) {
+    return { ok: true, state };
+  }
+  if (prompt.playerId !== params.playerId) {
+    return {
+      ok: false,
+      state,
+      error: '現在別のプレイヤーが効果の対象を選択中です。',
+    };
+  }
+
+  const { playerId, cancelled = false, selectedIds = [], cardMap } = params;
+  const action = String(prompt.payload?.action ?? '');
+  const sourceDef = cardMap[prompt.sourceCardId];
+  const sourceName = sourceDef?.name ?? 'カード効果';
+
+  if (cancelled) {
+    if (!prompt.payload?.optional) {
+      return {
+        ok: false,
+        state,
+        error: `「${sourceName}」の対象選択はスキップできません。`,
+      };
+    }
+    let next = advancePendingPromptImmutable(cloneState(state));
+    next = appendLogImmutable(
+      next,
+      playerId,
+      `${playerId.toUpperCase()}は「${sourceName}」の効果を発動しなかった。`
+    );
+    return { ok: true, state: bumpVersion(next) };
+  }
+
+  const helpers = buildEffectHelpers(cardMap);
+
+  if (action === 'discard_hand') {
+    const p = state.players[playerId];
+    if (p.hand.length === 0) {
+      const next = advancePendingPromptImmutable(cloneState(state));
+      return { ok: true, state: bumpVersion(next) };
+    }
+    if (selectedIds.length < prompt.minCount) {
+      return {
+        ok: false,
+        state,
+        error: `捨てる手札を${prompt.minCount}枚選択してください。`,
+      };
+    }
+    let next = advancePendingPromptImmutable(cloneState(state));
+    const disc = helpers.discardHandCards(next, playerId, prompt.minCount, {
+      preferredInstanceIds: selectedIds,
+    });
+    next = appendLogImmutable(
+      disc.state,
+      playerId,
+      `「${sourceName}」の効果で手札1枚をゴミ箱へ捨てた。`
+    );
+    return { ok: true, state: bumpVersion(next) };
+  }
+
+  if (action === 'quick_draw_cyan') {
+    const fromZone =
+      prompt.payload?.fromZone === 'garbageCards' ? 'garbageCards' : 'hand';
+    const cardInstanceId = String(prompt.payload?.cardInstanceId ?? '');
+    const p = state.players[playerId];
+    const zone = p[fromZone];
+    const cardInst = zone.find((c) => c.instanceId === cardInstanceId);
+    const cardDef = cardInst ? cardMap[cardInst.cardId] : undefined;
+
+    if (!cardInst || !cardDef || cardDef.category !== 'illust') {
+      const next = advancePendingPromptImmutable(cloneState(state));
+      return { ok: true, state: bumpVersion(next) };
+    }
+
+    const uniquePaintIds = Array.from(new Set(selectedIds));
+    const chosenPaints: PaintInstance[] = [];
+    for (const pid of uniquePaintIds) {
+      const found = p.palette.find((pt) => pt.instanceId === pid);
+      if (!found) {
+        return {
+          ok: false,
+          state,
+          error: '選択された絵具がパレットに見つかりません。',
+        };
+      }
+      if (!found.faceUp) {
+        return {
+          ok: false,
+          state,
+          error: '裏向きの絵具は使用できません。',
+        };
+      }
+      chosenPaints.push(found);
+    }
+
+    const hasCyanOrDark = chosenPaints.some(
+      (pt) => !pt.isToken && (pt.color === 'cyan' || pt.color === 'dark')
+    );
+    if (!hasCyanOrDark) {
+      return {
+        ok: false,
+        state,
+        error: '水色（または黒）の絵具を1枚以上含めて選択してください。',
+      };
+    }
+
+    let next = advancePendingPromptImmutable(cloneState(state));
+    const nextP = next.players[playerId];
+    const paintIdSet = new Set(uniquePaintIds);
+
+    nextP[fromZone] = nextP[fromZone].filter(
+      (c) => c.instanceId !== cardInstanceId
+    );
+    nextP.palette = nextP.palette.filter(
+      (pt) => !paintIdSet.has(pt.instanceId)
+    );
+
+    const subtype = cardDef.subtype ?? 'normal';
+    const notes: StatNote[] =
+      subtype === 'haikei'
+        ? []
+        : [
+            ...cardDef.baseAtkNotes.map(
+              (v): StatNote => ({
+                id: nextUid('note'),
+                kind: 'atk',
+                value: v,
+                source: 'base',
+                sourceCardId: cardDef.id,
+                duration: 'permanent',
+              })
+            ),
+            ...cardDef.baseDefNotes.map(
+              (v): StatNote => ({
+                id: nextUid('note'),
+                kind: 'def',
+                value: v,
+                source: 'base',
+                sourceCardId: cardDef.id,
+                duration: 'permanent',
+              })
+            ),
+          ];
+
+    const newIllust: CanvasIllustration = {
+      instanceId: cardInst.instanceId,
+      cardId: cardInst.cardId,
+      subtype,
+      attachedPaints: chosenPaints,
+      attachedKakitasu: [],
+      notes,
+      stickers: [],
+      hasAttackedThisTurn: false,
+      attacksUsedThisTurn: 0,
+      attackedTargetIdsThisTurn: [],
+      activatedEffectIdsThisTurn: [],
+      effectNegated: false,
+      drawnTurn: next.turnNumber,
+    };
+    nextP.canvas.push(newIllust);
+
+    const cap = chosenPaints.reduce((s, pt) => s + pt.baseCapacity, 0);
+    next = appendLogImmutable(
+      next,
+      playerId,
+      `${playerId.toUpperCase()}が「${cardDef.name}」の効果でレシピを無視してキャンバスに描いた（ライフ容量 ${cap}）！`
+    );
+    next = withLastAction(next, {
+      actor: playerId,
+      type: 'draw_illust',
+      cardId: cardDef.id,
+      targetIllustId: newIllust.instanceId,
+      title: '🎨 効果で描いた！',
+      subtitle: `「${cardDef.name}」（ライフ容量 ${cap}）`,
+    });
+
+    next = triggerTenNoIzumiIfApplicable(
+      next,
+      playerId,
+      newIllust.instanceId,
+      chosenPaints,
+      cardMap
+    );
+
+    const effDef = resolveCardEffect(cardDef);
+    if (effDef?.triggers.onDraw) {
+      const effRes = effDef.triggers.onDraw({
+        state: next,
+        actor: playerId,
+        sourceCard: cardDef,
+        sourceIllustId: newIllust.instanceId,
+        drawnPaints: chosenPaints,
+        helpers,
+      });
+      if (effRes.ok) {
+        next = checkLifeZeroWinner(effRes.state);
+      }
+    }
+
+    return { ok: true, state: bumpVersion(next) };
+  }
+
+  if (action === 'saisei_no_taiju') {
+    const p = state.players[playerId];
+    const validPool = p.garbagePaints.filter((pt) => !pt.isToken);
+    const needCount = Math.min(prompt.maxCount, validPool.length);
+
+    if (needCount === 0) {
+      const next = advancePendingPromptImmutable(cloneState(state));
+      return { ok: true, state: bumpVersion(next) };
+    }
+
+    const uniqueIds = Array.from(new Set(selectedIds));
+    const chosen: PaintInstance[] = [];
+    for (const id of uniqueIds) {
+      const found = validPool.find((pt) => pt.instanceId === id);
+      if (found) chosen.push(found);
+    }
+
+    if (chosen.length !== needCount) {
+      return {
+        ok: false,
+        state,
+        error: `ゴミ箱から絵具を${needCount}枚選択してください（現在 ${chosen.length}枚）。`,
+      };
+    }
+
+    let next = advancePendingPromptImmutable(cloneState(state));
+    const nextP = next.players[playerId];
+    const idSet = new Set(chosen.map((pt) => pt.instanceId));
+    nextP.garbagePaints = nextP.garbagePaints.filter(
+      (pt) => !idSet.has(pt.instanceId)
+    );
+    for (const pt of chosen) {
+      nextP.palette.push({ ...pt, faceUp: false, sealed: false });
+    }
+    next = appendLogImmutable(
+      next,
+      playerId,
+      `「再生の大樹」の効果でゴミ箱から絵具${chosen.length}枚をパレットに裏側で加えた！`
+    );
+    return { ok: true, state: bumpVersion(next) };
+  }
+
+  const next = advancePendingPromptImmutable(cloneState(state));
+  return { ok: true, state: bumpVersion(next) };
 }
 
 export function shuffleArray<T>(
@@ -463,29 +755,42 @@ export function computeIllustrationStats(
   const owner = findIllustrationOwner(state, illust.instanceId);
   const magicStickerTotal = countAllStickersOnCanvas(state, 'magic');
 
-  let atkNotes = illust.notes
-    .filter((n) => n.kind === 'atk' && !n.suppressed)
-    .map((n) => {
-      if (
-        n.source === 'base' &&
-        illust.cardId === CARD_IDS.EAGLENIX &&
-        isEffectActive(illust) &&
-        owner
-      ) {
-        return state.players[owner].hand.length;
-      }
-      if (
-        n.source === 'kakitasu' &&
-        n.sourceCardId === CARD_IDS.SUTEKI_NA_STICK
-      ) {
-        return magicStickerTotal;
-      }
-      return n.value;
-    });
+  // 0以上の攻撃ふせん（威圧の書き換え対象）と、手動補助による負の補正値を分離
+  let atkNotes: number[] = [];
+  let negativeAtkAdjustments = 0;
+  for (const n of illust.notes) {
+    if (n.kind !== 'atk' || n.suppressed) continue;
+    let val = n.value;
+    if (
+      n.source === 'base' &&
+      illust.cardId === CARD_IDS.EAGLENIX &&
+      isEffectActive(illust) &&
+      owner
+    ) {
+      val = state.players[owner].hand.length;
+    } else if (
+      n.source === 'kakitasu' &&
+      n.sourceCardId === CARD_IDS.SUTEKI_NA_STICK
+    ) {
+      val = magicStickerTotal;
+    }
+    if (val < 0) {
+      negativeAtkAdjustments += val;
+    } else {
+      atkNotes.push(val);
+    }
+  }
 
-  let defNotes = illust.notes
-    .filter((n) => n.kind === 'def' && !n.suppressed)
-    .map((n) => n.value);
+  let defNotes: number[] = [];
+  let negativeDefAdjustments = 0;
+  for (const n of illust.notes) {
+    if (n.kind !== 'def' || n.suppressed) continue;
+    if (n.value < 0) {
+      negativeDefAdjustments += n.value;
+    } else {
+      defNotes.push(n.value);
+    }
+  }
 
   // 武神ヤマト: 自身のかきたし1枚につき攻撃ふせん+1
   if (
@@ -520,6 +825,7 @@ export function computeIllustrationStats(
       atkNotes = atkNotes.map(() => mod.value as number);
     } else if (mod.type === 'ZERO_ALL_DEF_NOTES') {
       defNotes = defNotes.map(() => 0);
+      negativeDefAdjustments = 0;
     } else if (
       mod.type === 'GRANT_PIERCE' &&
       mod.targetIllustId === illust.instanceId
@@ -534,8 +840,14 @@ export function computeIllustrationStats(
   }
 
   return {
-    atk: Math.max(0, atkNotes.reduce((a, b) => a + b, 0)),
-    def: Math.max(0, defNotes.reduce((a, b) => a + b, 0)),
+    atk: Math.max(
+      0,
+      atkNotes.reduce((a, b) => a + b, 0) + negativeAtkAdjustments
+    ),
+    def: Math.max(
+      0,
+      defNotes.reduce((a, b) => a + b, 0) + negativeDefAdjustments
+    ),
     atkNotes,
     defNotes,
     lifeCapacity: illust.attachedPaints.reduce(
@@ -634,6 +946,7 @@ export function createInitialGameState(params: {
       garbageCards: [],
       garbagePaints: [],
       hasChargedLifeThisTurn: false,
+      lifeChargeStepDone: tag !== firstPlayer || life.length === 0,
       hasUsedItemThisTurn: false,
     };
   };
@@ -651,6 +964,7 @@ export function createInitialGameState(params: {
       p1: buildPlayer(params.p1Deck, 'p1'),
       p2: buildPlayer(params.p2Deck, 'p2'),
     },
+    promptQueue: [],
     pendingPrompt: null,
     activeModifiers: [],
     lastAction: null,
@@ -721,11 +1035,11 @@ export function chargeLifeToPalette(
     return { ok: false, state, error: '自分の手番ではありません。' };
   }
   const player = state.players[playerId];
-  if (player.hasChargedLifeThisTurn) {
+  if (player.hasChargedLifeThisTurn || player.lifeChargeStepDone) {
     return {
       ok: false,
       state,
-      error: 'このターンはすでにライフから絵具を補充しています。',
+      error: '絵具の補充はターン開始時にのみ行えます。',
     };
   }
   if (player.life.length === 0) {
@@ -738,6 +1052,7 @@ export function chargeLifeToPalette(
   p.life = restLife;
   p.palette.push({ ...topPaint, faceUp: true });
   p.hasChargedLifeThisTurn = true;
+  p.lifeChargeStepDone = true;
   next = appendLogImmutable(
     next,
     playerId,
@@ -750,6 +1065,31 @@ export function chargeLifeToPalette(
     subtitle: `${playerId.toUpperCase()} がライフから容量${topPaint.baseCapacity}の絵具をパレットへ置いた`,
   });
   next = checkLifeZeroWinner(next);
+  return { ok: true, state: bumpVersion(next) };
+}
+
+export function skipLifeChargeToPalette(
+  state: GameState,
+  playerId: PlayerId
+): EngineActionResult {
+  if (state.winner) {
+    return { ok: false, state, error: '対戦はすでに終了しています。' };
+  }
+  if (state.activePlayer !== playerId) {
+    return { ok: false, state, error: '自分の手番ではありません。' };
+  }
+  const player = state.players[playerId];
+  if (player.hasChargedLifeThisTurn || player.lifeChargeStepDone) {
+    return { ok: true, state };
+  }
+
+  let next = cloneState(state);
+  next.players[playerId].lifeChargeStepDone = true;
+  next = appendLogImmutable(
+    next,
+    playerId,
+    `${playerId.toUpperCase()}はターン開始時の絵具補充を行わなかった。`
+  );
   return { ok: true, state: bumpVersion(next) };
 }
 
@@ -868,23 +1208,37 @@ function destroyIllustrationInternal(
     }
   }
 
-  // 2) 再生の大樹（はいけい）
+  // 2) 再生の大樹（はいけい）：はっぱシール枚数だけゴミ箱から絵具を選んでパレットに裏側で加える
   const leafCount = removed.stickers.filter((s) => s === 'forest').length;
   if (leafCount > 0 && !next.winner) {
     const taijuCount = next.players[owner].canvas.filter(
       (c) => c.cardId === CARD_IDS.SAISEI_NO_TAIJU && isEffectActive(c)
     ).length;
     if (taijuCount > 0) {
-      const moveRes = helpers.moveGarbagePaintsToPaletteFaceDown(
-        next,
-        owner,
-        leafCount * taijuCount
+      const validGarbagePaints = next.players[owner].garbagePaints.filter(
+        (pt) => !pt.isToken
       );
-      if (moveRes.movedCount > 0) {
+      const recoverCount = Math.min(
+        leafCount * taijuCount,
+        validGarbagePaints.length
+      );
+      if (recoverCount > 0) {
+        next = enqueuePendingPromptImmutable(next, {
+          playerId: owner,
+          sourceCardId: CARD_IDS.SAISEI_NO_TAIJU,
+          kind: 'select_garbage_paint',
+          message: `「再生の大樹」の効果：貼られていた「はっぱ」シール（${leafCount}枚）により、自分のゴミ箱から絵具を${recoverCount}枚選んでパレットに裏側で加えてください。`,
+          minCount: recoverCount,
+          maxCount: recoverCount,
+          payload: {
+            action: 'saisei_no_taiju',
+            leafCount,
+          },
+        });
         next = appendLogImmutable(
-          moveRes.state,
+          next,
           owner,
-          `「再生の大樹」の効果！「はっぱ」シール（${leafCount}枚）によりゴミ箱から絵具${moveRes.movedCount}枚をパレットに裏側で戻した！`
+          `「再生の大樹」の効果誘発！自分のゴミ箱から絵具を${recoverCount}枚選択してください。`
         );
       }
     }
@@ -1208,6 +1562,7 @@ function buildEffectHelpers(
   cardMap: Record<string, CardDefinition>
 ): EffectEngineHelpers {
   return {
+    enqueuePrompt: (st, prompt) => enqueuePendingPromptImmutable(st, prompt),
     getCardDef: (cardId) => cardMap[cardId],
     getOpponentId,
     computeStats: (st, illust) => computeIllustrationStats(st, illust, cardMap),
@@ -2690,6 +3045,11 @@ export function attackWithIllustration(
     state,
     defenderOwner
   );
+  const opponentHasTaunt = hasTauntOpponentIllustration(
+    state,
+    defenderOwner,
+    cardMap
+  );
   const attackerIsChariot = isChariotActive(attacker);
   const attackerIsTsuranuki = isTsuranukiradonActive(attacker);
 
@@ -2718,13 +3078,23 @@ export function attackWithIllustration(
     };
   }
 
-  if (!targetIllustId && opponentHasBlockers && !attackerIsTsuranuki) {
-    return {
-      ok: false,
-      state,
-      error:
-        '相手のキャンバスにイラストが存在するため、イラストレーターへ直接攻撃できません。',
-    };
+  if (!targetIllustId) {
+    if (opponentHasTaunt) {
+      return {
+        ok: false,
+        state,
+        error:
+          '相手のキャンバスに攻撃誘導（挑発）を持つイラストが存在するため、イラストレーターへ直接攻撃できません。',
+      };
+    }
+    if (opponentHasBlockers && !attackerIsTsuranuki) {
+      return {
+        ok: false,
+        state,
+        error:
+          '相手のキャンバスにイラストが存在するため、イラストレーターへ直接攻撃できません。',
+      };
+    }
   }
 
   if (targetIllustId) {
@@ -2938,12 +3308,19 @@ export function endTurn(
   next.activePlayer = nextPlayer;
   next.turnNumber += 1;
   next.players[nextPlayer].hasChargedLifeThisTurn = false;
+  next.players[nextPlayer].lifeChargeStepDone =
+    next.players[nextPlayer].life.length === 0;
   next.players[nextPlayer].hasUsedItemThisTurn = false;
 
   next = appendLogImmutable(
     next,
     'system',
     `--- ターン ${next.turnNumber}: ${nextPlayer.toUpperCase()} の手番 ---`
+  );
+
+  // パレットの裏側絵具を表向き化 → 1ドロー
+  next.players[nextPlayer].palette = next.players[nextPlayer].palette.map(
+    (pt) => ({ ...pt, faceUp: true })
   );
 
   // ターン開始時処理：1ドロー → パレット裏側絵具を表向き化
@@ -2992,18 +3369,46 @@ export function manualAdjustStatNote(
   if (params.delta === 0) return { ok: true, state };
 
   if (params.delta > 0) {
-    target.notes.push({
-      id: nextUid('mnote'),
-      kind: params.kind,
-      value: params.delta,
-      source: 'added',
-      duration: params.duration ?? 'permanent',
-    });
-  } else {
-    let remain = Math.abs(params.delta);
+    let remain = params.delta;
+    // 既存の手動マイナス補正があれば先に相殺する
     for (let i = target.notes.length - 1; i >= 0 && remain > 0; i -= 1) {
       const n = target.notes[i];
-      if (n.kind === params.kind && n.source === 'added' && n.value > 0) {
+      if (
+        n.kind === params.kind &&
+        n.source === 'added' &&
+        !n.sourceCardId &&
+        n.value < 0
+      ) {
+        const absVal = Math.abs(n.value);
+        if (absVal <= remain) {
+          remain -= absVal;
+          target.notes.splice(i, 1);
+        } else {
+          n.value += remain;
+          remain = 0;
+        }
+      }
+    }
+    if (remain > 0) {
+      target.notes.push({
+        id: nextUid('mnote'),
+        kind: params.kind,
+        value: remain,
+        source: 'added',
+        duration: params.duration ?? 'permanent',
+      });
+    }
+  } else {
+    let remain = Math.abs(params.delta);
+    // 手動追加のプラスふせんのみ相殺・除去（カード効果のふせんは変更しない）
+    for (let i = target.notes.length - 1; i >= 0 && remain > 0; i -= 1) {
+      const n = target.notes[i];
+      if (
+        n.kind === params.kind &&
+        n.source === 'added' &&
+        !n.sourceCardId &&
+        n.value > 0
+      ) {
         if (n.value <= remain) {
           remain -= n.value;
           target.notes.splice(i, 1);
