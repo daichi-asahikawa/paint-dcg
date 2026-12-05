@@ -15,6 +15,7 @@ import {
   validateDeckAndLife,
 } from '../utils/deckValidation';
 import {
+  markImageUrlLoaded,
   resolveCardImageCandidates,
   resolvePaintImageCandidates,
 } from '../utils/gameAssets';
@@ -24,8 +25,15 @@ interface DeckBuilderProps {
   initialDeck?: DeckList;
   savedDecks?: DeckList[];
   onSaveDeck: (deck: DeckList) => void;
+  onDeleteDeck?: (index: number) => void;
   onBack?: () => void;
 }
+
+type DeckSortMode = 'category' | 'costAsc' | 'costDesc' | 'color';
+
+type ModalInspect =
+  | { kind: 'card'; card: CardDefinition }
+  | { kind: 'paint'; paint: PaintMaster };
 
 const COLOR_FILTER_KEYS: PaintColor[] = [
   'white',
@@ -38,23 +46,148 @@ const COLOR_FILTER_KEYS: PaintColor[] = [
   'dark',
 ];
 
+const COLOR_ORDER_RANK: Record<PaintColor, number> = {
+  white: 0,
+  red: 1,
+  yellow: 2,
+  green: 3,
+  cyan: 4,
+  blue: 5,
+  magenta: 6,
+  dark: 7,
+};
+
+const COLORED_PRIORITY: PaintColor[] = [
+  'red',
+  'yellow',
+  'green',
+  'cyan',
+  'blue',
+  'magenta',
+  'dark',
+];
+
+function getRecipeTotal(recipe: Recipe): number {
+  return Object.values(recipe).reduce((sum, v) => sum + (v ?? 0), 0);
+}
+
+function getCategoryRank(card?: CardDefinition): number {
+  if (!card) return 99;
+  if (card.category === 'illust') {
+    if (card.subtype === 'kakitasu') return 1;
+    if (card.subtype === 'haikei') return 2;
+    return 0;
+  }
+  if (card.category === 'idea') return 3;
+  return 4;
+}
+
+function getPrimaryColorRank(card?: CardDefinition): number {
+  if (!card) return 99;
+  for (const c of COLORED_PRIORITY) {
+    if ((card.recipe[c] ?? 0) > 0) return COLOR_ORDER_RANK[c];
+  }
+  if ((card.recipe.white ?? 0) > 0) return COLOR_ORDER_RANK.white;
+  return 8;
+}
+
+function sortDeckCardIds(
+  ids: readonly string[],
+  cardMap: Record<string, CardDefinition>,
+  mode: DeckSortMode
+): string[] {
+  return [...ids].sort((idA, idB) => {
+    const a = cardMap[idA];
+    const b = cardMap[idB];
+    if (!a && !b) return idA.localeCompare(idB);
+    if (!a) return 1;
+    if (!b) return -1;
+
+    const catDiff = getCategoryRank(a) - getCategoryRank(b);
+    const colDiff = getPrimaryColorRank(a) - getPrimaryColorRank(b);
+    const costDiff = getRecipeTotal(a.recipe) - getRecipeTotal(b.recipe);
+
+    if (mode === 'category') {
+      if (catDiff !== 0) return catDiff;
+      if (colDiff !== 0) return colDiff;
+      if (costDiff !== 0) return costDiff;
+    } else if (mode === 'costAsc') {
+      if (costDiff !== 0) return costDiff;
+      if (catDiff !== 0) return catDiff;
+      if (colDiff !== 0) return colDiff;
+    } else if (mode === 'costDesc') {
+      if (costDiff !== 0) return -costDiff;
+      if (catDiff !== 0) return catDiff;
+      if (colDiff !== 0) return colDiff;
+    } else if (mode === 'color') {
+      if (colDiff !== 0) return colDiff;
+      if (catDiff !== 0) return catDiff;
+      if (costDiff !== 0) return costDiff;
+    }
+
+    const nameDiff = a.name.localeCompare(b.name, 'ja');
+    if (nameDiff !== 0) return nameDiff;
+    return idA.localeCompare(idB);
+  });
+}
+
+function sortDeckPaintIds(
+  ids: readonly string[],
+  paintMap: Record<string, PaintMaster>
+): string[] {
+  return [...ids].sort((idA, idB) => {
+    const a = paintMap[idA];
+    const b = paintMap[idB];
+    if (!a && !b) return idA.localeCompare(idB);
+    if (!a) return 1;
+    if (!b) return -1;
+
+    const colDiff = COLOR_ORDER_RANK[a.color] - COLOR_ORDER_RANK[b.color];
+    if (colDiff !== 0) return colDiff;
+    if (a.baseCapacity !== b.baseCapacity) {
+      return a.baseCapacity - b.baseCapacity;
+    }
+    return idA.localeCompare(idB);
+  });
+}
+
 const CardArtwork595: React.FC<{
   candidates: string[];
   alt: string;
 }> = ({ candidates, alt }) => {
+  const candidatesKey = candidates.join('|');
   const [idx, setIdx] = useState(0);
+  const [retried, setRetried] = useState(false);
+
   useEffect(() => {
     setIdx(0);
-  }, [candidates]);
+    setRetried(false);
+  }, [candidatesKey]);
+
+  const safeIdx = Math.min(idx, Math.max(0, candidates.length - 1));
+  const currentSrc = candidates[safeIdx] ?? '';
+  const hasRealUrls =
+    candidates.length > 1 && candidates.some((u) => !u.startsWith('data:'));
+
+  useEffect(() => {
+    if (!currentSrc.startsWith('data:') || retried || !hasRealUrls) return;
+    const timer = window.setTimeout(() => {
+      setRetried(true);
+      setIdx(0);
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [currentSrc, retried, hasRealUrls]);
 
   return (
     <div className="paint-card-frame">
       <img
-        src={candidates[Math.min(idx, candidates.length - 1)]}
+        src={currentSrc}
         alt={alt}
-        loading="lazy"
+        loading="eager"
         draggable={false}
+        referrerPolicy="no-referrer"
         className="paint-card-img"
+        onLoad={() => markImageUrlLoaded(currentSrc)}
         onError={() =>
           setIdx((prev) => Math.min(prev + 1, candidates.length - 1))
         }
@@ -89,28 +222,33 @@ const RecipePips: React.FC<{ recipe?: Recipe }> = ({ recipe }) => {
   );
 };
 
-function getRecipeTotal(recipe: Recipe): number {
-  return Object.values(recipe).reduce((sum, v) => sum + (v ?? 0), 0);
-}
-
-type ModalInspect =
-  | { kind: 'card'; card: CardDefinition }
-  | { kind: 'paint'; paint: PaintMaster };
-
 export const DeckBuilder: React.FC<DeckBuilderProps> = ({
   cards,
   initialDeck,
   savedDecks = [],
   onSaveDeck,
+  onDeleteDeck,
   onBack,
 }) => {
+  const cardMap = useMemo(
+    () => Object.fromEntries(cards.map((c) => [c.id, c])),
+    [cards]
+  );
+  const paintMap = useMemo(
+    () => Object.fromEntries(PAINT_MASTERS.map((p) => [p.id, p])),
+    []
+  );
+
+  const [deckSortMode, setDeckSortMode] = useState<DeckSortMode>('category');
   const [name, setName] = useState(initialDeck?.name ?? 'マイデッキ');
   const [format, setFormat] = useState<GameFormat>(
     initialDeck?.format ?? 'sketch'
   );
-  const [cardIds, setCardIds] = useState<string[]>(initialDeck?.cardIds ?? []);
-  const [paintIds, setPaintIds] = useState<string[]>(
-    initialDeck?.paintIds ?? []
+  const [cardIds, setCardIds] = useState<string[]>(() =>
+    sortDeckCardIds(initialDeck?.cardIds ?? [], cardMap, 'category')
+  );
+  const [paintIds, setPaintIds] = useState<string[]>(() =>
+    sortDeckPaintIds(initialDeck?.paintIds ?? [], paintMap)
   );
 
   const [editMode, setEditMode] = useState<'main' | 'life'>('main');
@@ -130,14 +268,20 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const cardMap = useMemo(
-    () => Object.fromEntries(cards.map((c) => [c.id, c])),
-    [cards]
-  );
-  const paintMap = useMemo(
-    () => Object.fromEntries(PAINT_MASTERS.map((p) => [p.id, p])),
-    []
-  );
+  // デッキ内自動ソート基準が切り替わったら即座に再整列
+  useEffect(() => {
+    setCardIds((prev) => sortDeckCardIds(prev, cardMap, deckSortMode));
+  }, [deckSortMode, cardMap]);
+
+  /**
+   * メイン束の最大スロット数:
+   * スケッチ（規定20枚）は仮入れ枠込みで最大25スロット、デッサン（規定40枚）は45スロット
+   * ※構築バリデーション（規定枚数・同名上限）は FORMAT_RULES 通り厳密維持
+   */
+  const maxMainSlots =
+    format === 'sketch'
+      ? 25
+      : Math.max(25, FORMAT_RULES[format].exactDeckSize + 5);
 
   const currentDeck: DeckList = useMemo(
     () => ({ name, format, cardIds, paintIds }),
@@ -159,9 +303,7 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
 
   const toggleColorFilter = (color: PaintColor) => {
     setSelectedColors((prev) =>
-      prev.includes(color)
-        ? prev.filter((c) => c !== color)
-        : [...prev, color]
+      prev.includes(color) ? prev.filter((c) => c !== color) : [...prev, color]
     );
   };
 
@@ -171,11 +313,13 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
       showToast(`同名カードは上限 ${rule.maxCopiesPerCard} 枚まで`);
       return;
     }
-    if (cardIds.length >= rule.exactDeckSize) {
-      showToast(`デッキは最大 ${rule.exactDeckSize} 枚まで`);
+    if (cardIds.length >= maxMainSlots) {
+      showToast(`メイン束のスロット上限（${maxMainSlots}枚）に達しています`);
       return;
     }
-    setCardIds((prev) => [...prev, id]);
+    setCardIds((prev) =>
+      sortDeckCardIds([...prev, id], cardMap, deckSortMode)
+    );
   };
 
   const removeCard = (id: string) => {
@@ -186,7 +330,9 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
     });
   };
 
-  const addPaint = (id: string) => setPaintIds((prev) => [...prev, id]);
+  const addPaint = (id: string) => {
+    setPaintIds((prev) => sortDeckPaintIds([...prev, id], paintMap));
+  };
 
   const removePaint = (id: string) => {
     setPaintIds((prev) => {
@@ -210,13 +356,11 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
         ).filter(([, v]) => typeof v === 'number' && v > 0);
 
         if (selectedColors.length === 1 && selectedColors[0] === 'white') {
-          // 白のみ選択時：レシピすべてが白のみを要求しているカードに限定
           const isPureWhiteRecipe =
             (c.recipe.white ?? 0) > 0 &&
             activeRecipeEntries.every(([colorKey]) => colorKey === 'white');
           if (!isPureWhiteRecipe) return false;
         } else {
-          // 1色（白以外）または2色以上：選択色をすべて含む AND 判定
           const matchesAll = selectedColors.every(
             (colorKey) => (c.recipe[colorKey] ?? 0) > 0
           );
@@ -254,58 +398,15 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
   }, [selectedColors]);
 
   const mainSlots = useMemo(() => {
-    const total = Math.max(FORMAT_RULES[format].exactDeckSize, cardIds.length);
+    const total = Math.max(maxMainSlots, cardIds.length);
     return Array.from({ length: total }, (_, idx) => cardIds[idx] ?? null);
-  }, [format, cardIds]);
+  }, [maxMainSlots, cardIds]);
 
   const lifeSlots = useMemo(() => {
     const minSlots = format === 'sketch' ? 15 : 30;
     const total = Math.max(minSlots, paintIds.length);
     return Array.from({ length: total }, (_, idx) => paintIds[idx] ?? null);
   }, [format, paintIds]);
-
-  const handleExportJson = () => {
-    const json = JSON.stringify(currentDeck, null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${name.trim() || 'paint-deck'}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast('JSON出力完了');
-  };
-
-  const handleImportJsonFile: React.ChangeEventHandler<HTMLInputElement> = async (
-    e
-  ) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const parsed = JSON.parse(text) as Partial<DeckList>;
-      if (
-        !Array.isArray(parsed.cardIds) ||
-        !Array.isArray(parsed.paintIds) ||
-        (parsed.format !== 'sketch' && parsed.format !== 'dessin')
-      ) {
-        throw new Error('DeckList形式のJSONではありません');
-      }
-      setName(typeof parsed.name === 'string' ? parsed.name : '読込デッキ');
-      setFormat(parsed.format);
-      setCardIds(parsed.cardIds.filter((x): x is string => typeof x === 'string'));
-      setPaintIds(
-        parsed.paintIds.filter((x): x is string => typeof x === 'string')
-      );
-      showToast('JSON読込完了');
-    } catch (err) {
-      showToast(
-        `読込失敗: ${err instanceof Error ? err.message : String(err)}`
-      );
-    } finally {
-      e.target.value = '';
-    }
-  };
 
   const deckPct = Math.min(
     100,
@@ -332,6 +433,60 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
     if (keyword.trim()) parts.push(`"${keyword.trim()}"`);
     return parts.join(' / ');
   }, [selectedColors, categoryFilter, keyword]);
+
+  const handleExportJson = () => {
+    const json = JSON.stringify(currentDeck, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${name.trim() || 'paint-deck'}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('JSON出力完了');
+  };
+
+  const handleImportJsonFile: React.ChangeEventHandler<
+    HTMLInputElement
+  > = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as Partial<DeckList>;
+      if (
+        !Array.isArray(parsed.cardIds) ||
+        !Array.isArray(parsed.paintIds) ||
+        (parsed.format !== 'sketch' && parsed.format !== 'dessin')
+      ) {
+        throw new Error('DeckList形式のJSONではありません');
+      }
+      setName(typeof parsed.name === 'string' ? parsed.name : '読込デッキ');
+      setFormat(parsed.format);
+      setCardIds(
+        sortDeckCardIds(
+          parsed.cardIds.filter((x): x is string => typeof x === 'string'),
+          cardMap,
+          deckSortMode
+        )
+      );
+      setPaintIds(
+        sortDeckPaintIds(
+          parsed.paintIds.filter((x): x is string => typeof x === 'string'),
+          paintMap
+        )
+      );
+      showToast('JSON読込完了');
+    } catch (err) {
+      showToast(
+        `読込失敗: ${err instanceof Error ? err.message : String(err)}`
+      );
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const requiredDeckSize = FORMAT_RULES[format].exactDeckSize;
 
   return (
     <div className="db-fixed-shell">
@@ -383,7 +538,9 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
 
       {/* 2) メイン束 / ライフ束 タブ＆スリム進捗バー */}
       <div style={{ display: 'grid', gap: 4 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+        <div
+          style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}
+        >
           <button
             type="button"
             className={`paint-btn ${editMode === 'main' ? 'paint-btn--primary' : ''}`}
@@ -391,6 +548,9 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
             onClick={() => setEditMode('main')}
           >
             メイン束 {validation.deckCount}/{validation.requiredDeckCount}
+            <span style={{ fontSize: 9.5, opacity: 0.8 }}>
+              (枠{maxMainSlots})
+            </span>
           </button>
           <button
             type="button"
@@ -402,7 +562,9 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
             {validation.requiredLifeCapacity}
           </button>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+        <div
+          style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}
+        >
           <div className="dcg-progress-track">
             <div
               className="dcg-progress-fill"
@@ -411,7 +573,9 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
                 background:
                   validation.deckCount === validation.requiredDeckCount
                     ? '#10b981'
-                    : '#38bdf8',
+                    : validation.deckCount > validation.requiredDeckCount
+                      ? '#f43f5e'
+                      : '#38bdf8',
               }}
             />
           </div>
@@ -421,9 +585,13 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
               style={{
                 width: `${lifePct}%`,
                 background:
-                  validation.lifeBuildCapacity === validation.requiredLifeCapacity
+                  validation.lifeBuildCapacity ===
+                  validation.requiredLifeCapacity
                     ? '#10b981'
-                    : '#f59e0b',
+                    : validation.lifeBuildCapacity >
+                        validation.requiredLifeCapacity
+                      ? '#f43f5e'
+                      : '#f59e0b',
               }}
             />
           </div>
@@ -432,60 +600,131 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
 
       {/* 3) 上段：構築中スロット（自動整列＋最大25/45スロット対応） */}
       <section className="db-slots-panel">
-        {(() => {
-          const statusLabel = toastMsg
-            ? `🔔 ${toastMsg}`
-            : validation.errors[0]
-              ? `⚠ ${validation.errors[0]}`
-              : '構築OK！スロットタップで詳細・削除';
-          return (
-            <div className="db-status-bar">
-              <span className="db-status-text" title={statusLabel}>
-                {statusLabel}
-              </span>
-              <div
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 6,
+            fontSize: 10,
+            color: '#94a3b8',
+          }}
+        >
+          <span
+            style={{
+              minWidth: 0,
+              flex: 1,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {toastMsg
+              ? `🔔 ${toastMsg}`
+              : validation.errors[0]
+                ? `⚠ ${validation.errors[0]}`
+                : '構築OK！スロットタップで詳細・削除'}
+          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+            {editMode === 'main' && (
+              <select
+                aria-label="デッキ内自動ソート順"
+                className="paint-select"
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 4,
-                  flexShrink: 0,
+                  width: 'auto',
+                  padding: '2px 5px',
+                  fontSize: 9.5,
+                  borderRadius: 7,
                 }}
+                value={deckSortMode}
+                onChange={(e) =>
+                  setDeckSortMode(e.target.value as DeckSortMode)
+                }
               >
-                {editMode === 'main' && (
-                  <select
-                    aria-label="デッキ内自動ソート順"
-                    className="paint-select"
-                    style={{
-                      width: 'auto',
-                      padding: '2px 5px',
-                      fontSize: 9.5,
-                      borderRadius: 7,
-                    }}
-                    value={deckSortMode}
-                    onChange={(e) =>
-                      setDeckSortMode(e.target.value as DeckSortMode)
+                <option value="category">⇅ 種別順</option>
+                <option value="costAsc">⇅ コスト低</option>
+                <option value="costDesc">⇅ コスト高</option>
+                <option value="color">⇅ 色順</option>
+              </select>
+            )}
+            <button
+              type="button"
+              className="paint-btn paint-btn--ghost"
+              style={{ padding: '2px 7px', fontSize: 9.5 }}
+              onClick={() =>
+                editMode === 'main' ? setCardIds([]) : setPaintIds([])
+              }
+            >
+              全消去
+            </button>
+          </div>
+        </div>
+
+        <div className="db-slot-grid">
+          {editMode === 'main'
+            ? mainSlots.map((cid, idx) => {
+                const c = cid ? cardMap[cid] : undefined;
+                const isOverflowSlot = idx >= requiredDeckSize;
+                return (
+                  <div
+                    key={`ms_${idx}`}
+                    className={`db-slot-cell ${c ? 'db-slot-cell--filled' : ''}`}
+                    style={
+                      isOverflowSlot
+                        ? {
+                            borderColor: c
+                              ? 'rgba(244, 63, 94, 0.85)'
+                              : 'rgba(245, 158, 11, 0.35)',
+                          }
+                        : undefined
+                    }
+                    onClick={() =>
+                      c && setInspectModal({ kind: 'card', card: c })
                     }
                   >
-                    <option value="category">⇅ 種別順</option>
-                    <option value="costAsc">⇅ コスト低</option>
-                    <option value="costDesc">⇅ コスト高</option>
-                    <option value="color">⇅ 色順</option>
-                  </select>
-                )}
-                <button
-                  type="button"
-                  className="paint-btn paint-btn--ghost"
-                  style={{ padding: '2px 7px', fontSize: 9.5 }}
-                  onClick={() =>
-                    editMode === 'main' ? setCardIds([]) : setPaintIds([])
-                  }
-                >
-                  全消去
-                </button>
-              </div>
-            </div>
-          );
-        })()}
+                    {c ? (
+                      <CardArtwork595
+                        candidates={resolveCardImageCandidates(c, 320)}
+                        alt={c.name}
+                      />
+                    ) : (
+                      <span
+                        style={{
+                          fontSize: 8.5,
+                          color: isOverflowSlot ? '#d97706' : '#475569',
+                          fontWeight: isOverflowSlot ? 700 : 500,
+                        }}
+                      >
+                        {isOverflowSlot ? `仮${idx + 1}` : idx + 1}
+                      </span>
+                    )}
+                  </div>
+                );
+              })
+            : lifeSlots.map((pid, idx) => {
+                const pm = pid ? paintMap[pid] : undefined;
+                return (
+                  <div
+                    key={`ls_${idx}`}
+                    className={`db-slot-cell ${pm ? 'db-slot-cell--filled' : ''}`}
+                    onClick={() =>
+                      pm && setInspectModal({ kind: 'paint', paint: pm })
+                    }
+                  >
+                    {pm ? (
+                      <CardArtwork595
+                        candidates={resolvePaintImageCandidates(pm, 320)}
+                        alt={pm.name}
+                      />
+                    ) : (
+                      <span style={{ fontSize: 9, color: '#475569' }}>
+                        {idx + 1}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+        </div>
       </section>
 
       {/* 4) 下段：カード／絵具プール（開閉式検索＆複数色ANDフィルタ） */}
@@ -640,7 +879,7 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
                     >
                       <button
                         type="button"
-                        className="paint-btn paint-btn--ghost"
+                        className="paint-btn paint-btn--danger"
                         style={{ padding: '3px 0', fontSize: 12 }}
                         disabled={cnt === 0}
                         onClick={(e) => {
@@ -654,7 +893,9 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
                         type="button"
                         className="paint-btn paint-btn--primary"
                         style={{ padding: '3px 0', fontSize: 12 }}
-                        disabled={cnt >= maxCopies}
+                        disabled={
+                          cnt >= maxCopies || cardIds.length >= maxMainSlots
+                        }
                         onClick={(e) => {
                           e.stopPropagation();
                           addCard(c.id);
@@ -700,7 +941,7 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
                     >
                       <button
                         type="button"
-                        className="paint-btn paint-btn--ghost"
+                        className="paint-btn paint-btn--danger"
                         style={{ padding: '3px 0', fontSize: 12 }}
                         disabled={cnt === 0}
                         onClick={(e) => {
@@ -736,7 +977,9 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
           style={{ flex: 2, padding: '8px 6px' }}
           onClick={() => {
             onSaveDeck(currentDeck);
-            showToast(`「${currentDeck.name}」を保存しました`);
+            showToast(
+              `「${currentDeck.name.trim() || 'マイデッキ'}」（${FORMAT_RULES[format].labelJa}）を保存しました`
+            );
           }}
         >
           💾 保存
@@ -748,12 +991,16 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
             style={{ flex: 1.4, padding: '8px 4px', fontSize: 10.5 }}
             onClick={() => {
               const partner =
-                savedDecks.find((d) => d.format === 'sketch') ?? currentDeck;
+                savedDecks.find(
+                  (d) => d.format === 'sketch' && d.name !== currentDeck.name
+                ) ??
+                savedDecks.find((d) => d.format === 'sketch') ??
+                currentDeck;
               const merged = mergeTwoSketchDecksToDessin(currentDeck, partner);
               setName(merged.name);
               setFormat('dessin');
-              setCardIds(merged.cardIds);
-              setPaintIds(merged.paintIds);
+              setCardIds(sortDeckCardIds(merged.cardIds, cardMap, deckSortMode));
+              setPaintIds(sortDeckPaintIds(merged.paintIds, paintMap));
               showToast('2束合体でデッサン化');
             }}
           >
@@ -785,7 +1032,7 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
         />
       </div>
 
-      {/* カード／絵具 拡大詳細モーダル（詳細表示＋増減操作） */}
+      {/* カード／絵具 拡大詳細モーダル */}
       {inspectModal && (
         <div
           className="paint-modal-backdrop"
@@ -795,161 +1042,177 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
             className="paint-modal-sheet"
             onClick={(e) => e.stopPropagation()}
           >
-            {inspectModal.kind === 'card' ? (
-              (() => {
-                const c = inspectModal.card;
-                const cnt = countCard(c.id);
-                const maxCopies = FORMAT_RULES[format].maxCopiesPerCard;
-                return (
-                  <>
-                    <div className="paint-modal-header">
-                      <strong>{c.name}</strong>
-                      <button
-                        type="button"
-                        className="paint-btn paint-btn--ghost"
-                        onClick={() => setInspectModal(null)}
+            {inspectModal.kind === 'card'
+              ? (() => {
+                  const c = inspectModal.card;
+                  const cnt = countCard(c.id);
+                  const maxCopies = FORMAT_RULES[format].maxCopiesPerCard;
+                  return (
+                    <>
+                      <div className="paint-modal-header">
+                        <strong>{c.name}</strong>
+                        <button
+                          type="button"
+                          className="paint-btn paint-btn--ghost"
+                          onClick={() => setInspectModal(null)}
+                        >
+                          閉じる
+                        </button>
+                      </div>
+                      <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: '132px 1fr',
+                          gap: 12,
+                          marginBottom: 12,
+                        }}
                       >
-                        閉じる
-                      </button>
-                    </div>
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: '132px 1fr',
-                        gap: 12,
-                        marginBottom: 12,
-                      }}
-                    >
-                      <CardArtwork595
-                        candidates={resolveCardImageCandidates(c, 600)}
-                        alt={c.name}
-                      />
-                      <div style={{ display: 'grid', gap: 6, alignContent: 'start', fontSize: 12 }}>
-                        <div>
-                          <span className="paint-badge paint-badge--turn">
-                            採用数 {cnt} / {maxCopies}
-                          </span>
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                          <span style={{ color: '#94a3b8', fontSize: 11 }}>レシピ:</span>
-                          <RecipePips recipe={c.recipe} />
-                        </div>
-                        {c.category === 'illust' && c.subtype !== 'haikei' && (
-                          <div style={{ display: 'flex', gap: 6 }}>
-                            <span className="dcg-stat-orb dcg-stat-orb--atk">
-                              ⚔ {c.baseAtkNotes.reduce((a, b) => a + b, 0)}
-                            </span>
-                            <span className="dcg-stat-orb dcg-stat-orb--def">
-                              🛡 {c.baseDefNotes.reduce((a, b) => a + b, 0)}
+                        <CardArtwork595
+                          candidates={resolveCardImageCandidates(c, 600)}
+                          alt={c.name}
+                        />
+                        <div
+                          style={{
+                            display: 'grid',
+                            gap: 6,
+                            alignContent: 'start',
+                            fontSize: 12,
+                          }}
+                        >
+                          <div>
+                            <span className="paint-badge paint-badge--turn">
+                              採用数 {cnt} / {maxCopies}
                             </span>
                           </div>
-                        )}
-                        <div style={{ fontSize: 11, color: '#94a3b8' }}>
-                          タグ: {c.tags.join(' / ') || 'なし'}
-                        </div>
-                        <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
-                          <button
-                            type="button"
-                            className="paint-btn paint-btn--danger"
-                            style={{ flex: 1 }}
-                            disabled={cnt === 0}
-                            onClick={() => removeCard(c.id)}
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 5,
+                            }}
                           >
-                            − 1枚外す
-                          </button>
-                          <button
-                            type="button"
-                            className="paint-btn paint-btn--primary"
-                            style={{ flex: 1 }}
-                            disabled={cnt >= maxCopies}
-                            onClick={() => addCard(c.id)}
-                          >
-                            ＋ 1枚追加
-                          </button>
+                            <span style={{ color: '#94a3b8', fontSize: 11 }}>
+                              レシピ:
+                            </span>
+                            <RecipePips recipe={c.recipe} />
+                          </div>
+                          {c.category === 'illust' && c.subtype !== 'haikei' && (
+                            <div style={{ display: 'flex', gap: 6 }}>
+                              <span className="dcg-stat-orb dcg-stat-orb--atk">
+                                ⚔ {c.baseAtkNotes.reduce((a, b) => a + b, 0)}
+                              </span>
+                              <span className="dcg-stat-orb dcg-stat-orb--def">
+                                🛡 {c.baseDefNotes.reduce((a, b) => a + b, 0)}
+                              </span>
+                            </div>
+                          )}
+                          <div style={{ fontSize: 11, color: '#94a3b8' }}>
+                            タグ: {c.tags.join(' / ') || 'なし'}
+                          </div>
+                          <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
+                            <button
+                              type="button"
+                              className="paint-btn paint-btn--danger"
+                              style={{ flex: 1 }}
+                              disabled={cnt === 0}
+                              onClick={() => removeCard(c.id)}
+                            >
+                              − 1枚外す
+                            </button>
+                            <button
+                              type="button"
+                              className="paint-btn paint-btn--primary"
+                              style={{ flex: 1 }}
+                              disabled={
+                                cnt >= maxCopies ||
+                                cardIds.length >= maxMainSlots
+                              }
+                              onClick={() => addCard(c.id)}
+                            >
+                              ＋ 1枚追加
+                            </button>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    <div
-                      style={{
-                        padding: 10,
-                        borderRadius: 10,
-                        background: 'rgba(15, 23, 42, 0.8)',
-                        border: '1px solid rgba(148, 163, 184, 0.2)',
-                        fontSize: 12.5,
-                        lineHeight: 1.55,
-                        whiteSpace: 'pre-wrap',
-                      }}
-                    >
-                      {c.effectText || '効果テキストなし'}
-                    </div>
-                  </>
-                );
-              })()
-            ) : (
-              (() => {
-                const pm = inspectModal.paint;
-                const cnt = countPaint(pm.id);
-                return (
-                  <>
-                    <div className="paint-modal-header">
-                      <strong>{pm.name}</strong>
-                      <button
-                        type="button"
-                        className="paint-btn paint-btn--ghost"
-                        onClick={() => setInspectModal(null)}
+                      <div
+                        style={{
+                          padding: 10,
+                          borderRadius: 10,
+                          background: 'rgba(15, 23, 42, 0.8)',
+                          border: '1px solid rgba(148, 163, 184, 0.2)',
+                          fontSize: 12.5,
+                          lineHeight: 1.55,
+                          whiteSpace: 'pre-wrap',
+                        }}
                       >
-                        閉じる
-                      </button>
-                    </div>
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: '120px 1fr',
-                        gap: 12,
-                        alignItems: 'center',
-                      }}
-                    >
-                      <CardArtwork595
-                        candidates={resolvePaintImageCandidates(pm, 500)}
-                        alt={pm.name}
-                      />
-                      <div style={{ display: 'grid', gap: 8, fontSize: 12 }}>
-                        <span className="paint-badge paint-badge--turn">
-                          採用数 {cnt} 枚
-                        </span>
-                        <div>基本容量: {pm.baseCapacity}</div>
-                        <div>
-                          構築容量:{' '}
-                          <strong style={{ color: '#fde047' }}>
-                            {pm.buildCapacity}
-                          </strong>
-                          {pm.color === 'dark' ? '（黒2倍・全色代用）' : ''}
-                        </div>
-                        <div style={{ display: 'flex', gap: 6 }}>
-                          <button
-                            type="button"
-                            className="paint-btn paint-btn--danger"
-                            style={{ flex: 1 }}
-                            disabled={cnt === 0}
-                            onClick={() => removePaint(pm.id)}
-                          >
-                            − 外す
-                          </button>
-                          <button
-                            type="button"
-                            className="paint-btn paint-btn--gold"
-                            style={{ flex: 1 }}
-                            onClick={() => addPaint(pm.id)}
-                          >
-                            ＋ 追加
-                          </button>
+                        {c.effectText || '効果テキストなし'}
+                      </div>
+                    </>
+                  );
+                })()
+              : (() => {
+                  const pm = inspectModal.paint;
+                  const cnt = countPaint(pm.id);
+                  return (
+                    <>
+                      <div className="paint-modal-header">
+                        <strong>{pm.name}</strong>
+                        <button
+                          type="button"
+                          className="paint-btn paint-btn--ghost"
+                          onClick={() => setInspectModal(null)}
+                        >
+                          閉じる
+                        </button>
+                      </div>
+                      <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: '120px 1fr',
+                          gap: 12,
+                          alignItems: 'center',
+                        }}
+                      >
+                        <CardArtwork595
+                          candidates={resolvePaintImageCandidates(pm, 600)}
+                          alt={pm.name}
+                        />
+                        <div style={{ display: 'grid', gap: 8, fontSize: 12 }}>
+                          <span className="paint-badge paint-badge--turn">
+                            採用数 {cnt} 枚
+                          </span>
+                          <div>基本容量: {pm.baseCapacity}</div>
+                          <div>
+                            構築容量:{' '}
+                            <strong style={{ color: '#fde047' }}>
+                              {pm.buildCapacity}
+                            </strong>
+                            {pm.color === 'dark' ? '（黒2倍・全色代用）' : ''}
+                          </div>
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            <button
+                              type="button"
+                              className="paint-btn paint-btn--danger"
+                              style={{ flex: 1 }}
+                              disabled={cnt === 0}
+                              onClick={() => removePaint(pm.id)}
+                            >
+                              − 外す
+                            </button>
+                            <button
+                              type="button"
+                              className="paint-btn paint-btn--gold"
+                              style={{ flex: 1 }}
+                              onClick={() => addPaint(pm.id)}
+                            >
+                              ＋ 追加
+                            </button>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </>
-                );
-              })()
-            )}
+                    </>
+                  );
+                })()}
           </div>
         </div>
       )}
@@ -981,31 +1244,58 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
                 </p>
               ) : (
                 savedDecks.map((d, i) => (
-                  <button
-                    key={`${d.name}_${i}`}
-                    type="button"
-                    className="dcg-mode-tile"
-                    style={{ padding: 11 }}
-                    onClick={() => {
-                      setName(d.name);
-                      setFormat(d.format);
-                      setCardIds([...d.cardIds]);
-                      setPaintIds([...d.paintIds]);
-                      setIsLoadModalOpen(false);
-                      showToast(`「${d.name}」を読み込みました`);
-                    }}
+                  <div
+                    key={`${d.format}_${d.name}_${i}`}
+                    style={{ display: 'flex', gap: 6, alignItems: 'stretch' }}
                   >
-                    <div>
-                      <div style={{ fontSize: 13, fontWeight: 800 }}>
-                        {d.name}
+                    <button
+                      type="button"
+                      className="dcg-mode-tile"
+                      style={{ padding: 11, flex: 1 }}
+                      onClick={() => {
+                        setName(d.name);
+                        setFormat(d.format);
+                        setCardIds(
+                          sortDeckCardIds(d.cardIds, cardMap, deckSortMode)
+                        );
+                        setPaintIds(sortDeckPaintIds(d.paintIds, paintMap));
+                        setIsLoadModalOpen(false);
+                        showToast(`「${d.name}」を読み込みました`);
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontSize: 13, fontWeight: 800 }}>
+                          {d.name}
+                        </div>
+                        <div style={{ fontSize: 11, color: '#94a3b8' }}>
+                          {FORMAT_RULES[d.format].labelJa} ・ カード
+                          {d.cardIds.length}枚 ・ 絵具{d.paintIds.length}枚
+                        </div>
                       </div>
-                      <div style={{ fontSize: 11, color: '#94a3b8' }}>
-                        {FORMAT_RULES[d.format].labelJa} ・ カード{d.cardIds.length}枚
-                        ・ 絵具{d.paintIds.length}枚
-                      </div>
-                    </div>
-                    <span style={{ fontSize: 12, color: '#38bdf8' }}>読込 ›</span>
-                  </button>
+                      <span style={{ fontSize: 12, color: '#38bdf8' }}>
+                        読込 ›
+                      </span>
+                    </button>
+                    {onDeleteDeck && savedDecks.length > 1 && (
+                      <button
+                        type="button"
+                        className="paint-btn paint-btn--danger"
+                        style={{ padding: '0 10px', fontSize: 11 }}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              `「${d.name}（${FORMAT_RULES[d.format].labelJa}）」を削除しますか？`
+                            )
+                          ) {
+                            onDeleteDeck(i);
+                            showToast(`「${d.name}」を削除しました`);
+                          }
+                        }}
+                      >
+                        削除
+                      </button>
+                    )}
+                  </div>
                 ))
               )}
             </div>
