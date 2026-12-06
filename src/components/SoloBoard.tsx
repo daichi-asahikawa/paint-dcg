@@ -1936,13 +1936,6 @@ export const SoloBoard: React.FC<BoardProps> = ({
         <button
           type="button"
           className="paint-btn"
-          onClick={() => setManualOpen(true)}
-        >
-          手動補助
-        </button>
-        <button
-          type="button"
-          className="paint-btn"
           onClick={() => setLogDrawerOpen(true)}
         >
           ログ({state.log.length})
